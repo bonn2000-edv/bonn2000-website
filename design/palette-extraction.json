@@ -1,0 +1,224 @@
+{
+  "sources": [
+    "logo.png"
+  ],
+  "pixels": 50878,
+  "dominant": [
+    {
+      "lab": [
+        2.8,
+        0,
+        0.9
+      ],
+      "hex": "#0B0A08",
+      "share": 51.06,
+      "chroma": 0.9,
+      "nearestCover": {
+        "name": "oxide",
+        "hex": "#1A1714",
+        "deltaE76": 5.5
+      }
+    },
+    {
+      "lab": [
+        45.4,
+        1.8,
+        23.1
+      ],
+      "hex": "#7C6945",
+      "share": 14.75,
+      "chroma": 23.2,
+      "nearestCover": {
+        "name": "bronze",
+        "hex": "#926E3E",
+        "deltaE76": 11.7
+      }
+    },
+    {
+      "lab": [
+        45.4,
+        0,
+        9.6
+      ],
+      "hex": "#726B5C",
+      "share": 14.07,
+      "chroma": 9.6,
+      "nearestCover": {
+        "name": "bronze",
+        "hex": "#926E3E",
+        "deltaE76": 24.2
+      }
+    },
+    {
+      "lab": [
+        61.1,
+        1.6,
+        28.9
+      ],
+      "hex": "#A89160",
+      "share": 5.37,
+      "chroma": 28.9,
+      "nearestCover": {
+        "name": "bronze",
+        "hex": "#926E3E",
+        "deltaE76": 14.2
+      }
+    },
+    {
+      "lab": [
+        61.2,
+        0,
+        11.9
+      ],
+      "hex": "#9C937F",
+      "share": 5.27,
+      "chroma": 11.9,
+      "nearestCover": {
+        "name": "bronze",
+        "hex": "#926E3E",
+        "deltaE76": 25
+      }
+    },
+    {
+      "lab": [
+        17.3,
+        0,
+        6.6
+      ],
+      "hex": "#2E2A21",
+      "share": 4.42,
+      "chroma": 6.6,
+      "nearestCover": {
+        "name": "oxide",
+        "hex": "#1A1714",
+        "deltaE76": 10.2
+      }
+    },
+    {
+      "lab": [
+        34.4,
+        1,
+        14.2
+      ],
+      "hex": "#5B4F3A",
+      "share": 4.27,
+      "chroma": 14.2,
+      "nearestCover": {
+        "name": "bronze",
+        "hex": "#926E3E",
+        "deltaE76": 24.2
+      }
+    },
+    {
+      "lab": [
+        61.7,
+        -14.3,
+        40.4
+      ],
+      "hex": "#949B4B",
+      "share": 0.79,
+      "chroma": 42.9,
+      "nearestCover": {
+        "name": "bronze",
+        "hex": "#926E3E",
+        "deltaE76": 27.4
+      }
+    }
+  ],
+  "colourful": {
+    "chromaMin": 20,
+    "pixelShare": 20.74,
+    "clusters": [
+      {
+        "lab": [
+          41.6,
+          1.7,
+          21.8
+        ],
+        "hex": "#71603E",
+        "share": 26.97,
+        "chroma": 21.9,
+        "nearestCover": {
+          "name": "bronze",
+          "hex": "#926E3E",
+          "deltaE76": 14.3
+        }
+      },
+      {
+        "lab": [
+          45.9,
+          1.9,
+          23.2
+        ],
+        "hex": "#7D6A46",
+        "share": 26.46,
+        "chroma": 23.3,
+        "nearestCover": {
+          "name": "bronze",
+          "hex": "#926E3E",
+          "deltaE76": 11.4
+        }
+      },
+      {
+        "lab": [
+          51.3,
+          2,
+          25.6
+        ],
+        "hex": "#8C784F",
+        "share": 19.89,
+        "chroma": 25.7,
+        "nearestCover": {
+          "name": "bronze",
+          "hex": "#926E3E",
+          "deltaE76": 9.4
+        }
+      },
+      {
+        "lab": [
+          58.4,
+          1.8,
+          28.3
+        ],
+        "hex": "#A08A5B",
+        "share": 13.68,
+        "chroma": 28.4,
+        "nearestCover": {
+          "name": "bronze",
+          "hex": "#926E3E",
+          "deltaE76": 12.1
+        }
+      },
+      {
+        "lab": [
+          67.4,
+          1.2,
+          30.5
+        ],
+        "hex": "#B9A26D",
+        "share": 9.21,
+        "chroma": 30.5,
+        "nearestCover": {
+          "name": "bronze",
+          "hex": "#926E3E",
+          "deltaE76": 19.8
+        }
+      },
+      {
+        "lab": [
+          61.7,
+          -14.3,
+          40.4
+        ],
+        "hex": "#949B4B",
+        "share": 3.78,
+        "chroma": 42.9,
+        "nearestCover": {
+          "name": "bronze",
+          "hex": "#926E3E",
+          "deltaE76": 27.4
+        }
+      }
+    ]
+  }
+}

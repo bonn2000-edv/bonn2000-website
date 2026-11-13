@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:contrast": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-contrast.mjs",
+    "palette": "node scripts/extract-palette.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -28,6 +30,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "shadcn": "4.23.0",
+    "sharp": "0.35.5",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
