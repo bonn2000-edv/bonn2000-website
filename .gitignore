@@ -1,0 +1,14 @@
+# Secrets – niemals committen (env.example ist die leere Vorlage und bleibt im Repo)
+.env*
+!env.example
+
+# Master-Audiodateien – nur lokal
+masters/
+
+# Abhängigkeiten und Build-Ausgaben
+node_modules/
+.next/
+out/
+
+# System
+.DS_Store
