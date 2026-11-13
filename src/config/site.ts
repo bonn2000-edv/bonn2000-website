@@ -2,6 +2,9 @@
 export const SITE = {
   name: "BONN·2000",
   year: 2026,
+  /** Öffentliche Adresse, z. B. https://… (Build-Variable NEXT_PUBLIC_SITE_URL; kein Geheimnis). Fehlt: [[FEHLT: Domain]] */
+  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || null,
+  description: "BONN·2000 – Acid Techno. Alle Stücke zum Hören, dazu SoundCloud, Spotify und Instagram.",
   links: {
     soundcloud: "https://soundcloud.com/bonn2000-218961695",
     spotify: "https://open.spotify.com/artist/6up24zZrrxdvagvEwQ05Am",

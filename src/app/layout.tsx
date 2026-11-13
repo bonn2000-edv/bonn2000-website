@@ -3,6 +3,7 @@ import { Cinzel, EB_Garamond, JetBrains_Mono } from "next/font/google";
 import { PlayerBar } from "@/components/player/player-bar";
 import { PlayerProvider, type PlayerTrack } from "@/components/player/player-provider";
 import { Footer } from "@/components/site/footer";
+import { SITE } from "@/config/site";
 import { COVER_WIDTHS, getTracks, hasCoverImages } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import "./globals.css";
@@ -13,7 +14,12 @@ const garamond = EB_Garamond({ subsets: ["latin"], style: ["normal", "italic"], 
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
-  title: "BONN·2000",
+  // Absolute URLs (Open Graph, canonical) nur mit NEXT_PUBLIC_SITE_URL, siehe DEPLOY.md
+  ...(SITE.url && { metadataBase: new URL(SITE.url), alternates: { canonical: "/" } }),
+  title: { default: SITE.name, template: `%s · ${SITE.name}` },
+  description: SITE.description,
+  openGraph: { type: "website", locale: "de_DE", siteName: SITE.name, title: SITE.name, description: SITE.description },
+  twitter: { card: "summary_large_image", title: SITE.name, description: SITE.description },
 };
 
 // viewport-fit=cover, damit env(safe-area-inset-bottom) die Player-Leiste über den Home-Indikator hebt

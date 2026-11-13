@@ -1,10 +1,9 @@
-import Image from "next/image";
+import { BrandLogo } from "@/components/brand-logo";
 import { PlayButton } from "@/components/player/play-button";
 import { SurveyMark } from "@/components/ornaments";
 import { VoxelScene } from "@/components/voxel-scene";
 import { SITE } from "@/config/site";
 import { toRoman } from "@/lib/inscription";
-import logo from "../../../content/brand/logo.svg";
 import { ExternalLink } from "./external-link";
 import { Missing } from "./missing";
 
@@ -47,7 +46,7 @@ export function Hero({ claimHtml, firstSource }: { claimHtml: string | null; fir
 
       <div className="flex flex-1 flex-col items-center justify-center pb-[6svh] pt-4 text-center">
         <h1>
-          <Image src={logo} alt="BONN·2000" loading="eager" fetchPriority="high" className="size-[clamp(11rem,52vw,19rem)]" />
+          <BrandLogo priority sizes="(min-width: 40rem) 19rem, 52vw" className="size-[clamp(11rem,52vw,19rem)]" />
         </h1>
         <p className="meta mt-5 sm:hidden">{tagline}</p>
         <div className="richtext mt-5 max-w-md text-lg text-fg sm:mt-7 sm:text-xl">

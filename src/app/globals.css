@@ -166,6 +166,11 @@
     outline: 1px solid var(--line);
     outline-offset: -7px;
   }
+  /* Die feine Innenlinie nutzt outline; bei Tastaturfokus übernimmt der Fokusring */
+  .frame-double:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
 
   /* Fließtext aus content/texte/*.md */
   .richtext p + p,

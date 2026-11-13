@@ -1,14 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Pause, Play, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { BrandLogo } from "@/components/brand-logo";
 import { toInscription } from "@/lib/inscription";
 import { SITE } from "@/config/site";
 import { onPlayerEvent } from "@/lib/player-events";
 import { usePlayer, widgetSrc } from "./player-provider";
-import logo from "../../../content/brand/logo.svg";
 
 const iconButton =
   "flex size-11 shrink-0 items-center justify-center border border-line text-fg transition-colors hover:border-accent hover:text-accent disabled:opacity-40 disabled:hover:border-line disabled:hover:text-fg";
@@ -23,7 +22,12 @@ function ConsentPrompt() {
   const cover = tracks[0]?.coverSrc;
   return (
     <div className="flex w-full items-center gap-3 sm:gap-4">
-      <Image src={cover ?? logo} alt="" width={48} height={48} className="size-12 shrink-0 border border-line" unoptimized={!!cover} />
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- statischer Export, Cover sind bereits optimiert
+        <img src={cover} alt="" width={48} height={48} className="size-12 shrink-0 border border-line" />
+      ) : (
+        <BrandLogo alt="" sizes="48px" className="size-12 shrink-0 border border-line" />
+      )}
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-tight text-fg">Hören über SoundCloud</p>
         <p id="sc-consent-note" className="mt-0.5 text-xs leading-snug text-muted">
