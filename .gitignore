@@ -5,10 +5,31 @@
 # Master-Audiodateien – nur lokal
 masters/
 
-# Abhängigkeiten und Build-Ausgaben
+# Abhängigkeiten
 node_modules/
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js und Build-Ausgaben
 .next/
 out/
+/build
+/coverage
+*.tsbuildinfo
+next-env.d.ts
 
-# System
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Sonstiges
 .DS_Store
+*.pem
+.vercel
