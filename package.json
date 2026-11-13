@@ -11,7 +11,8 @@
     "palette": "node scripts/extract-palette.mjs",
     "covers": "node scripts/build-covers.mjs",
     "predev": "node scripts/build-covers.mjs",
-    "prebuild": "node scripts/build-covers.mjs"
+    "prebuild": "node scripts/build-covers.mjs",
+    "analyze-audio": "node scripts/analyze-audio.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

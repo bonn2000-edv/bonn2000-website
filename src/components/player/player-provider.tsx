@@ -2,13 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SITE } from "@/config/site";
+import { emitPlayerEvent as emit, type PlayerEventDetail } from "@/lib/player-events";
 
-export type PlayerTrack = { slug: string; titel: string; soundcloudUrl: string; coverSrc?: string };
-
-/** Widget-Ereignisse ohne React-Re-Render, z. B. für die Audio-Reaktivität (Phase 4) */
-export const playerEvents = new EventTarget();
-export type PlayerEventDetail = { type: "play" | "pause" | "finish" | "seek" | "progress"; positionMs?: number; slug: string | null };
-const emit = (detail: PlayerEventDetail) => playerEvents.dispatchEvent(new CustomEvent("player", { detail }));
+export type PlayerTrack = { slug: string; titel: string; soundcloudUrl: string; coverSrc?: string; bpm?: number };
 
 // --- Einwilligung: der einzige Eintrag, den die Seite lokal speichert ------------------------
 const CONSENT_KEY = "bonn2000.soundcloud-consent";
@@ -189,7 +185,7 @@ export function PlayerProvider({ tracks, children }: { tracks: PlayerTrack[]; ch
       const widget = window.SC.Widget(iframe);
       const E = window.SC.Widget.Events;
       const updateTitle = () => widget.getCurrentSound((s) => setNowTitle(s?.title ?? null));
-      const detail = (type: PlayerEventDetail["type"], e?: SC.AudioEvent) => ({ type, positionMs: e?.currentPosition, slug: slugOf(loadedRef.current) });
+      const detail = (type: PlayerEventDetail["type"], e?: SC.AudioEvent): PlayerEventDetail => ({ type, positionMs: e?.currentPosition, relative: e?.relativePosition, slug: slugOf(loadedRef.current) });
       // READY kommt auch nach jedem widget.load() erneut
       widget.bind(E.READY, () => {
         widgetRef.current = widget;

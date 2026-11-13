@@ -22,7 +22,7 @@ export function Hero({ claimHtml, firstSource }: { claimHtml: string | null; fir
       className="relative isolate flex min-h-[calc(100svh-var(--player-h)-env(safe-area-inset-bottom))] flex-col overflow-hidden px-6"
     >
       {/* Statischer Erstzustand: Logo auf --bg; die WebGL-Szene lädt dahinter nach */}
-      <VoxelScene className="absolute inset-0 -z-20" horizon={0.68} />
+      <VoxelScene className="absolute inset-0 -z-20" horizon={0.68} audio />
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_55%_at_50%_42%,color-mix(in_srgb,var(--bg)_85%,transparent)_0%,transparent_100%)]"

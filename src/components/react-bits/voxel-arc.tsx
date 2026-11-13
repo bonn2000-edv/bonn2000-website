@@ -17,7 +17,17 @@ export interface VoxelArcHandle {
   replay: () => void;
 }
 
+/**
+ * BONN·2000-Ergänzung: Werte, die pro Frame die Props überlagern
+ * (Audio-Reaktivität ohne React-Re-Render). sample() läuft im Render-Takt der Szene.
+ */
+export type VoxelLiveValues = Partial<Pick<Settings, "waveHeight" | "speed" | "glow" | "brightness">>;
+export interface VoxelSignal {
+  sample: (now: number) => VoxelLiveValues | null;
+}
+
 export interface VoxelArcProps {
+  signal?: VoxelSignal;
   color?: string;
   accentColor?: string;
   backgroundColor?: string;
@@ -75,6 +85,7 @@ interface Settings {
   paused: boolean;
   dpr: number;
   reduced: boolean;
+  signal: VoxelSignal | null;
 }
 
 interface Controller {
@@ -458,7 +469,9 @@ function createArc(
   stage.appendChild(canvas);
   renderer.autoClear = false;
 
-  const settings = () => settingsRef.current;
+  // BONN·2000: Live-Werte aus dem Signal-Eingang, pro Frame neu gelesen
+  let live: VoxelLiveValues | null = null;
+  const settings = (): Settings => (live ? { ...settingsRef.current, ...live } : settingsRef.current);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
   camera.position.set(0, CAMERA_HEIGHT, 0);
   const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
@@ -931,6 +944,7 @@ function createArc(
   const frame = (now: number) => {
     raf = 0;
     if (destroyed || lost) return;
+    live = settingsRef.current.reduced ? null : (settingsRef.current.signal?.sample(now) ?? null);
     const s = settings();
     const dt =
       last && now - last < 100 ? Math.min(Math.max((now - last) / 1000, 0), 0.05) : 1 / 60;
@@ -1105,7 +1119,8 @@ function createArc(
     },
     ripple: (x, y, strength) => {
       const s = settings();
-      if (s.reduced) return;
+      // BONN·2000: unsichtbar keine Wellen sammeln, sonst schlagen sie beim Zurückscrollen alle zugleich ein
+      if (s.reduced || !visible) return;
       const box = root.getBoundingClientRect();
       const hit = pick(
         box.left + clamp(x ?? 0.5, 0, 1) * box.width,
@@ -1180,6 +1195,7 @@ export const VoxelArc = forwardRef<VoxelArcHandle, VoxelArcProps>(function Voxel
     intro = true,
     paused = false,
     dpr = 2,
+    signal,
     children,
     className,
     style,
@@ -1218,6 +1234,7 @@ export const VoxelArc = forwardRef<VoxelArcHandle, VoxelArcProps>(function Voxel
     paused,
     dpr,
     reduced,
+    signal: signal ?? null,
   };
   const settingsRef = useRef(settings);
 

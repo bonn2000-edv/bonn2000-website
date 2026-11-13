@@ -29,6 +29,7 @@ async function playerTracks(): Promise<PlayerTrack[]> {
       slug: t.slug,
       titel: t.titel,
       soundcloudUrl: t.soundcloudUrl,
+      bpm: t.bpm,
       coverSrc: (await hasCoverImages(t.slug)) ? `/covers/${t.slug}-${COVER_WIDTHS[0]}.webp` : undefined,
     })),
   );

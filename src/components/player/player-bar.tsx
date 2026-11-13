@@ -6,6 +6,7 @@ import { Pause, Play, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toInscription } from "@/lib/inscription";
 import { SITE } from "@/config/site";
+import { onPlayerEvent } from "@/lib/player-events";
 import { usePlayer, widgetSrc } from "./player-provider";
 import logo from "../../../content/brand/logo.svg";
 
@@ -115,11 +116,28 @@ function Controls() {
   );
 }
 
+/** Fortschritt im Stück als feine Säure-Linie; setzt nur die Transformation, kein React-Re-Render */
+function ProgressLine() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(
+    () =>
+      onPlayerEvent((d) => {
+        const el = ref.current;
+        if (!el) return;
+        if (d.type === "finish") el.style.transform = "scaleX(0)";
+        else if (typeof d.relative === "number") el.style.transform = `scaleX(${d.relative})`;
+      }),
+    [],
+  );
+  return <div ref={ref} aria-hidden="true" className="absolute inset-x-0 -top-px h-0.5 origin-left scale-x-0 bg-accent-hot" />;
+}
+
 /** Persistente Leiste am unteren Rand; die Musik läuft beim Scrollen und Seitenwechsel weiter */
 export function PlayerBar() {
   const { consent } = usePlayer();
   return (
     <section aria-label="Player" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+      {consent && <ProgressLine />}
       <div className="mx-auto flex h-[var(--player-h)] max-w-6xl items-center px-4 sm:px-6">
         {consent ? <Controls /> : <ConsentPrompt />}
       </div>
