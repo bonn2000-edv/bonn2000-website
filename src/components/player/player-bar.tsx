@@ -73,7 +73,7 @@ function SoundCloudFrame({ title }: { title: string }) {
 }
 
 function Controls() {
-  const { status, apiReady, playing, toggle, next, current, tracks, nowTitle, sourceUrl } = usePlayer();
+  const { status, apiReady, playing, play, pause, next, current, tracks, nowTitle, sourceUrl } = usePlayer();
   const title = current === null ? (nowTitle ?? "BONN·2000 auf SoundCloud") : tracks[current].titel;
   const ready = status === "ready";
   const canSkip = current === null || tracks.length > 1;
@@ -84,7 +84,7 @@ function Controls() {
   return (
     <div className="flex w-full flex-col justify-center gap-2 md:flex-row md:items-center md:gap-5">
       <div className="flex items-center gap-3 md:w-96 md:shrink-0">
-        <button type="button" onClick={toggle} disabled={!ready} aria-label={playing ? "Pausieren" : "Abspielen"} className={iconButton}>
+        <button type="button" onClick={() => (playing ? pause() : play(current))} disabled={!ready} aria-label={playing ? "Pausieren" : "Abspielen"} className={iconButton}>
           {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
         </button>
         <div className="min-w-0 flex-1" aria-live="polite">

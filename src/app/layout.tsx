@@ -43,7 +43,8 @@ async function playerTracks(): Promise<PlayerTrack[]> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="de" className={cn(cinzel.variable, garamond.variable, jetbrains.variable)}>
+    // suppressHydrationWarning: Browser-Erweiterungen (z. B. LanguageTool) setzen Attribute auf <html>
+    <html lang="de" className={cn(cinzel.variable, garamond.variable, jetbrains.variable)} suppressHydrationWarning>
       <body>
         <PlayerProvider tracks={await playerTracks()}>
           {children}

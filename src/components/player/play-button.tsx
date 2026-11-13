@@ -16,12 +16,12 @@ type PlayButtonProps = {
 
 /** Lädt ein Stück in den Player; ohne Einwilligung holt die Leiste den Fokus */
 export function PlayButton({ source, label, context, className }: PlayButtonProps) {
-  const { current, playing, play, toggle, consent } = usePlayer();
+  const { current, playing, play, pause, consent } = usePlayer();
   const active = consent && current === source && playing;
   return (
     <button
       type="button"
-      onClick={() => (active ? toggle() : play(source))}
+      onClick={() => (active ? pause() : play(source))}
       className={cn("inline-flex min-h-11 items-center justify-center gap-2", className)}
     >
       {active ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}

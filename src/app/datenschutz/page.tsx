@@ -1,86 +1,77 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalPage } from "@/components/site/legal-page";
-import { Missing } from "@/components/site/missing";
 
 export const metadata: Metadata = {
   title: "Datenschutz",
-  description: "Datenschutzerklärung von BONN·2000: Hosting, SoundCloud-Player mit Zwei-Klick-Lösung, externe Links, Ihre Rechte.",
+  description: "Datenschutzerklärung von BONN·2000: keine Cookies, kein Tracking, SoundCloud erst nach Klick.",
 };
 
-// Gerüst: beschreibt das technisch geprüfte Verhalten der Seite; die rechtliche Bewertung fehlt bewusst
+const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+// Anbieterangaben geprüft im November 2026 (Datenschutzerklärungen von Cloudflare und SoundCloud)
 export default function DatenschutzPage() {
   return (
     <LegalPage title="Datenschutz">
-      <p className="frame-double p-5 text-base text-fg">
-        <strong>Entwurf.</strong> Dieser Text ist ein technisches Gerüst und muss vor dem Livegang rechtlich geprüft und ergänzt werden.
+      {/* Nach der rechtlichen Prüfung entfernen (BRIEF.md, Abschnitt 9) */}
+      <p className="meta normal-case tracking-normal">Hinweis: Vor der Veröffentlichung rechtlich prüfen lassen.</p>
+
+      <h2>Kurz gesagt</h2>
+      <p>
+        Diese Website setzt keine Cookies und nutzt weder Tracking noch Analysedienste. Schriften und Bilder kommen vom eigenen Server.
+        Daten fließen nur an unseren Hoster und, erst nach Ihrem Klick, an SoundCloud.
       </p>
 
       <h2>Verantwortlich</h2>
       <p>
-        <Missing what="Name, Anschrift und E-Mail der verantwortlichen Person (wie im Impressum)" />
-      </p>
-
-      <h2>Überblick</h2>
-      <p>
-        Diese Website besteht aus statischen Dateien. Sie setzt keine Cookies und nutzt weder Tracking noch Analysedienste. Die Schriften
-        werden vom selben Server ausgeliefert wie die Seite; beim Aufruf werden keine Daten an Google oder andere Schriftanbieter übertragen.
+        Verantwortlich sind die im <Link href="/impressum">Impressum</Link> genannten Personen.
       </p>
 
       <h2>Hosting</h2>
       <p>
-        Die Website wird über Cloudflare ausgeliefert. Beim Aufruf verarbeitet der Hoster die technisch notwendigen Verbindungsdaten, etwa
-        IP-Adresse, Zeitpunkt, angefragte Datei und Browserkennung, um die Seite auszuliefern und vor Angriffen zu schützen.
-      </p>
-      <p>
-        <Missing what="Anbieterangaben, Rechtsgrundlage, Speicherdauer und Auftragsverarbeitungsvertrag mit Cloudflare" />
+        Die Website wird von Cloudflare ausgeliefert (Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA). Dabei verarbeitet
+        Cloudflare technisch notwendige Verbindungsdaten wie IP-Adresse, Zeitpunkt, angefragte Datei und Browserkennung, um die Seite
+        auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und zuverlässigen
+        Website (Art. 6 Abs. 1 lit. f DSGVO). Für Übermittlungen in die USA stützt sich Cloudflare auf seine Zertifizierung nach dem
+        EU-U.S. Data Privacy Framework. Mehr dazu in der{" "}
+        <a href="https://www.cloudflare.com/privacypolicy/" {...ext}>
+          Datenschutzerklärung von Cloudflare
+        </a>
+        .
       </p>
 
       <h2>SoundCloud-Player</h2>
       <p>
-        Die Musik wird über den Player von SoundCloud abgespielt (SoundCloud Global Limited &amp; Co. KG, Karl-Marx-Strasse 101, 12043 Berlin).
-        Der Player ist zunächst nicht geladen. Erst wenn Sie in der Player-Leiste auf „Laden“ klicken, lädt Ihr Browser den Player und ein
-        Steuerungsskript von w.soundcloud.com. Dabei werden unter anderem Ihre IP-Adresse und Angaben zu Ihrem Browser an SoundCloud
-        übertragen; SoundCloud kann eigene Cookies setzen. Vor diesem Klick findet keine Verbindung zu SoundCloud statt.
-      </p>
-      <p>
-        Ihre Entscheidung wird ausschließlich lokal in Ihrem Browser gespeichert (Eintrag <code>bonn2000.soundcloud-consent</code> im
-        localStorage), damit der Player beim nächsten Besuch ohne erneute Nachfrage bereitsteht. Sie können die Einwilligung jederzeit über
-        „SoundCloud-Einwilligung widerrufen“ am Seitenende zurücknehmen; der Eintrag wird dann gelöscht und der Player entfernt.
-      </p>
-      <p>
-        Weitere Informationen:{" "}
-        <a href="https://soundcloud.com/pages/privacy" target="_blank" rel="noopener noreferrer">
+        Die Musik spielt der Player von SoundCloud (SoundCloud Global Limited &amp; Co. KG, Karl-Marx-Strasse 101, 12043 Berlin). Er ist
+        zunächst nicht geladen. Erst wenn Sie in der Player-Leiste auf „Laden“ klicken, lädt Ihr Browser den Player von SoundCloud. Dabei
+        erhält SoundCloud unter anderem Ihre IP-Adresse und Angaben zu Ihrem Browser und kann eigene Cookies setzen. SoundCloud kann Daten
+        auch außerhalb der EU verarbeiten, etwa in den USA; Einzelheiten und Garantien beschreibt die{" "}
+        <a href="https://soundcloud.com/pages/privacy" {...ext}>
           Datenschutzerklärung von SoundCloud
         </a>
         .
       </p>
       <p>
-        <Missing what="Rechtsgrundlage der Einwilligung und Hinweise zur Datenübermittlung in Drittländer" />
+        Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Damit Sie nicht bei jedem Besuch erneut
+        gefragt werden, merkt sich Ihr Browser die Entscheidung im lokalen Speicher (Eintrag <code>bonn2000.soundcloud-consent</code>, kein
+        Cookie; § 25 Abs. 2 Nr. 2 TDDDG). Sie können die Einwilligung jederzeit über „SoundCloud-Einwilligung widerrufen“ am Seitenende
+        zurücknehmen; der Eintrag wird dann gelöscht und der Player entfernt.
       </p>
 
-      <h2>Externe Links</h2>
+      <h2>Links zu anderen Diensten</h2>
       <p>
-        Die Seite verlinkt auf SoundCloud, Spotify und Instagram. Es handelt sich um einfache Links ohne eingebettete Inhalte: Daten werden
-        erst übertragen, wenn Sie einem Link folgen. Dann gilt die Datenschutzerklärung des jeweiligen Anbieters.
+        Die Links zu SoundCloud, Spotify und Instagram sind einfache Links ohne eingebettete Inhalte. Daten werden erst übertragen, wenn Sie
+        einem Link folgen; dann gilt die Datenschutzerklärung des jeweiligen Anbieters.
       </p>
 
       <h2>Ihre Rechte</h2>
-      <p>Nach der Datenschutz-Grundverordnung haben Sie insbesondere folgende Rechte:</p>
-      <ul>
-        <li>Auskunft (Art. 15 DSGVO)</li>
-        <li>Berichtigung (Art. 16 DSGVO)</li>
-        <li>Löschung (Art. 17 DSGVO)</li>
-        <li>Einschränkung der Verarbeitung (Art. 18 DSGVO)</li>
-        <li>Datenübertragbarkeit (Art. 20 DSGVO)</li>
-        <li>Widerspruch (Art. 21 DSGVO)</li>
-        <li>Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO)</li>
-        <li>Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO)</li>
-      </ul>
-
-      <h2>Stand</h2>
       <p>
-        <Missing what="Datum nach der rechtlichen Prüfung" />
+        Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung, auf Datenübertragbarkeit und Widerspruch
+        (Art. 15–18, 20, 21 DSGVO) sowie auf Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 7 Abs. 3 DSGVO). Außerdem können
+        Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).
       </p>
+
+      <p className="meta normal-case tracking-normal">Stand: November 2026</p>
     </LegalPage>
   );
 }

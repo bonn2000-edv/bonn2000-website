@@ -5,12 +5,13 @@ import { Viae } from "@/components/site/viae";
 import { SITE } from "@/config/site";
 import { getTextHtml, getTracks, hasCoverImages } from "@/lib/content";
 
-// Strukturierte Daten nur mit belegten Angaben (BRIEF.md: Name, Genre, Profile)
+// Strukturierte Daten nur mit belegten Angaben (BRIEF.md und Selbstbeschreibung der Band)
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "MusicGroup",
   name: SITE.name,
-  genre: "Acid Techno",
+  description: SITE.description,
+  genre: ["Techno", "Acid", "Psytrance"],
   ...(SITE.url && { url: SITE.url }),
   sameAs: Object.values(SITE.links),
 };

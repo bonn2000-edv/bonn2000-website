@@ -66,7 +66,7 @@ type PlayerContextValue = {
   attention: number;
   initial: { source: Source; autoPlay: boolean };
   play: (source: Source) => void;
-  toggle: () => void;
+  pause: () => void;
   next: () => void;
   grantConsent: () => void;
   revokeConsent: () => void;
@@ -132,7 +132,7 @@ export function PlayerProvider({ tracks, children }: { tracks: PlayerTrack[]; ch
     [loadInto],
   );
 
-  const toggle = useCallback(() => widgetRef.current?.toggle(), []);
+  const pause = useCallback(() => widgetRef.current?.pause(), []);
 
   const next = useCallback(() => {
     const cur = loadedRef.current;
@@ -234,7 +234,7 @@ export function PlayerProvider({ tracks, children }: { tracks: PlayerTrack[]; ch
     attention,
     initial,
     play,
-    toggle,
+    pause,
     next,
     grantConsent,
     revokeConsent,

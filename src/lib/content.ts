@@ -3,7 +3,8 @@ import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { marked } from "marked";
 
-const CONTENT_DIR = path.join(process.cwd(), "content");
+// CONTENT_DIR wie in den Skripten überschreibbar (z. B. für Tests mit Beispielinhalten außerhalb des Repos)
+const CONTENT_DIR = path.resolve(process.cwd(), process.env.CONTENT_DIR ?? "content");
 
 export type Track = {
   slug: string;
@@ -67,5 +68,8 @@ export async function getTextHtml(name: "claim" | "about" | "impressum"): Promis
   const file = path.join(CONTENT_DIR, "texte", `${name}.md`);
   if (!(await exists(file))) return null;
   const md = (await readFile(file, "utf8")).trim();
-  return md ? (marked.parse(md, { async: false, breaks: true }) as string) : null;
+  if (!md) return null;
+  const html = marked.parse(md, { async: false, breaks: true }) as string;
+  // [[FEHLT: …]] im Text genauso sichtbar markieren wie <Missing> (BRIEF.md: Platzhalter klar sichtbar)
+  return html.replace(/\[\[FEHLT: ([^\]]+)\]\]/g, '<span class="inline-block border border-dashed border-line px-2 py-0.5 font-mono text-sm text-muted">[[FEHLT: $1]]</span>');
 }
