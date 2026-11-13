@@ -33,3 +33,6 @@ yarn-error.log*
 .DS_Store
 *.pem
 .vercel
+
+# Aus content/covers erzeugt (npm run covers)
+/public/covers/

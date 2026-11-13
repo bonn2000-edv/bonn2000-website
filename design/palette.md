@@ -98,7 +98,7 @@ Alle 14 Paare erfüllen AA. Knapp sind nur die Rahmenlinien (3,27:1 auf der Flä
 Alle Schriften kommen über `next/font` und werden beim Build selbst gehostet; zur Laufzeit gibt es keine Anfrage an Google. Eine Sans-Serif ist nicht im Einsatz: `--font-sans` zeigt auf die Garamond.
 Barrierefreiheit: `<Inscription>` zeigt die gesetzte Form (DE·NOBIS) und gibt Screenreadern den Klartext (De nobis).
 
-## 5. Offene Entscheidungen (Checkpoint Phase 2)
+## 5. Entscheidungen (Freigabe Phase 2, 13.11.2026)
 
-1. **`--accent-hot`:** Logo-Achse `#D7E279` (gesetzt, ruhiger) oder Cover-`acid_hot` `#B2FF00` (greller, mehr Club)? Beide erfüllen den Kontrast.
-2. **Voxel-Farbe in Voxel Arc:** Logo-Ring `#7A6744` (gesetzt), Logo-Gold `#AB9A6D` oder Cover-Bronze `#926E3E`. Im Styleguide umschaltbar.
+1. **`--accent-hot`:** Säuregrün der Logo-Achse `#D7E279`. Cover-`acid_hot` `#B2FF00` bleibt nur als Primitiv verfügbar.
+2. **Voxel-Farbe in Voxel Arc:** vorerst Bronze des Logo-Rings `#7A6744`. Gold und Cover-Bronze sind im Styleguide weiter umschaltbar.

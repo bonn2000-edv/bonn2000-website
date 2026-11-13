@@ -1,5 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cinzel, EB_Garamond, JetBrains_Mono } from "next/font/google";
+import { PlayerBar } from "@/components/player/player-bar";
+import { PlayerProvider, type PlayerTrack } from "@/components/player/player-provider";
+import { Footer } from "@/components/site/footer";
+import { COVER_WIDTHS, getTracks, hasCoverImages } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -12,11 +16,33 @@ export const metadata: Metadata = {
   title: "BONN·2000",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// viewport-fit=cover, damit env(safe-area-inset-bottom) die Player-Leiste über den Home-Indikator hebt
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#0b0a08",
+};
+
+async function playerTracks(): Promise<PlayerTrack[]> {
+  const tracks = await getTracks();
+  return Promise.all(
+    tracks.map(async (t) => ({
+      slug: t.slug,
+      titel: t.titel,
+      soundcloudUrl: t.soundcloudUrl,
+      coverSrc: (await hasCoverImages(t.slug)) ? `/covers/${t.slug}-${COVER_WIDTHS[0]}.webp` : undefined,
+    })),
+  );
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="de" className={cn(cinzel.variable, garamond.variable, jetbrains.variable)}>
       <body>
-        {children}
+        <PlayerProvider tracks={await playerTracks()}>
+          {children}
+          <Footer />
+          <PlayerBar />
+        </PlayerProvider>
         <div className="grain" aria-hidden="true" />
       </body>
     </html>

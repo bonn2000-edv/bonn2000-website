@@ -48,7 +48,7 @@ export function ScenePreview() {
       <div className="frame-double relative h-[70vh] min-h-[28rem] overflow-hidden bg-bg">
         <VoxelScene className="absolute inset-0" color={color} accentColor={accent} />
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-6 px-6 text-center">
-          <Image src={logo} alt="BONN·2000" className="size-40 sm:size-52" priority />
+          <Image src={logo} alt="BONN·2000" className="size-40 sm:size-52" loading="eager" />
           <p className="max-w-md text-muted">[[FEHLT: Claim aus content/texte/claim.md]]</p>
         </div>
       </div>

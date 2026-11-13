@@ -5,6 +5,7 @@ import { toInscription } from "@/lib/inscription";
 type InscriptionProps = {
   text: string;
   as?: ElementType;
+  id?: string;
   className?: string;
 };
 
@@ -12,10 +13,11 @@ type InscriptionProps = {
  * Überschrift im Inschriftenstil. Sichtbar ist die gesetzte Form (DE·NOBIS),
  * Screenreader lesen den Klartext (De nobis).
  */
-export function Inscription({ text, as: Tag = "span", className }: InscriptionProps) {
+export function Inscription({ text, as: Tag = "span", id, className }: InscriptionProps) {
   return (
-    <Tag className={cn("inscription", className)}>
-      <span aria-hidden="true">{toInscription(text)}</span>
+    <Tag id={id} className={cn("inscription", className)}>
+      {/* Nach jedem Interpunkt eine unsichtbare Umbruchstelle, sonst brechen lange Titel nicht um */}
+      <span aria-hidden="true">{toInscription(text).replaceAll("·", "·\u200B")}</span>
       <span className="sr-only">{text}</span>
     </Tag>
   );
