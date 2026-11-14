@@ -1,42 +1,35 @@
 import { ArrowUpRight } from "lucide-react";
 import { SITE } from "@/config/site";
+import { cn } from "@/lib/utils";
 import { ExternalLink } from "./external-link";
-import { SectionHeading } from "./section-heading";
+import { Section } from "./section";
 
-const secondary = [
-  { href: SITE.links.spotify, name: "Spotify", note: "Künstlerprofil" },
-  { href: SITE.links.instagram, name: "Instagram", note: "@bonn_zweitausend" },
+// SoundCloud zuerst und am größten: dort liegen alle Stücke (BRIEF.md)
+const LINKS = [
+  { href: SITE.links.soundcloud, name: "SoundCloud", note: "alle Stücke", size: "text-[1.625rem] sm:text-5xl" },
+  { href: SITE.links.spotify, name: "Spotify", note: "Künstlerprofil", size: "text-2xl sm:text-3xl" },
+  { href: SITE.links.instagram, name: "Instagram", note: "@bonn_zweitausend", size: "text-2xl sm:text-3xl" },
 ];
 
 export function Viae() {
   return (
-    <section id="viae" aria-labelledby="viae-title" className="border-t border-line">
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
-        <SectionHeading id="viae-title" chapter={3} latin="Viae" german="Wege · Links" />
-        <ExternalLink
-          href={SITE.links.soundcloud}
-          icon={false}
-          className="frame-double group flex w-full items-center justify-between gap-4 p-5 transition-colors hover:border-accent sm:gap-6 sm:p-10"
-        >
-          <span className="min-w-0 space-y-2 text-left">
-            <span className="meta block">Hauptquelle für alle Stücke</span>
-            <span className="inscription block text-xl text-fg sm:text-4xl lg:text-5xl">SoundCloud</span>
-          </span>
-          <ArrowUpRight className="size-6 shrink-0 text-line transition-colors group-hover:text-accent sm:size-10" aria-hidden="true" />
-        </ExternalLink>
-        <ul className="mt-8 divide-y divide-line border-y border-line">
-          {secondary.map((s) => (
-            <li key={s.name}>
-              <ExternalLink href={s.href} className="group flex min-h-16 w-full items-center gap-4 py-3">
-                <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                  <span className="inscription text-xl text-fg transition-colors group-hover:text-accent">{s.name}</span>
-                  <span className="meta truncate">{s.note}</span>
-                </span>
-              </ExternalLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <Section id="viae" latin="Viae" german="Links">
+      <ul className="border-t border-line">
+        {LINKS.map((l) => (
+          <li key={l.name}>
+            <ExternalLink
+              href={l.href}
+              icon={false}
+              className="group grid w-full grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 border-b border-line py-5 sm:grid-cols-[1fr_auto_auto] sm:py-7"
+            >
+              {/* Markennamen in Versalien, aber ohne U→V der Inschriftenregel (die gilt für Überschriften) */}
+              <span className={cn("inscription block min-w-0 leading-none text-fg transition-colors group-hover:text-accent", l.size)}>{l.name}</span>
+              <ArrowUpRight className="size-5 self-center text-line transition-colors group-hover:text-accent sm:order-last" aria-hidden="true" />
+              <span className="gloss col-span-2 sm:col-span-1">{l.note}</span>
+            </ExternalLink>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

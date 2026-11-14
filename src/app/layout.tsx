@@ -46,6 +46,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: Browser-Erweiterungen (z. B. LanguageTool) setzen Attribute auf <html>
     <html lang="de" className={cn(cinzel.variable, garamond.variable, jetbrains.variable)} suppressHydrationWarning>
       <body>
+        <a
+          href="#inhalt"
+          className="smallcaps sr-only fixed left-4 top-4 z-50 bg-surface px-4 py-3 text-fg focus:not-sr-only"
+        >
+          Zum Inhalt springen
+        </a>
         <PlayerProvider tracks={await playerTracks()}>
           {children}
           <Footer />

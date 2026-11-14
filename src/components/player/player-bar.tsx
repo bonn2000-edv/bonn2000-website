@@ -44,7 +44,7 @@ function ConsentPrompt() {
         onClick={grantConsent}
         aria-label="SoundCloud-Player laden und abspielen"
         aria-describedby="sc-consent-note"
-        className={`inscription min-h-11 shrink-0 bg-accent px-4 text-xs text-bg transition-colors hover:bg-accent-hot ${attention ? "attention" : ""}`}
+        className={`inscription min-h-11 shrink-0 border border-accent px-4 text-xs text-accent transition-colors hover:bg-accent hover:text-bg ${attention ? "attention" : ""}`}
       >
         Laden
       </button>
@@ -74,12 +74,13 @@ function SoundCloudFrame({ title }: { title: string }) {
 
 function Controls() {
   const { status, apiReady, playing, play, pause, next, current, tracks, nowTitle, sourceUrl } = usePlayer();
-  const title = current === null ? (nowTitle ?? "BONN·2000 auf SoundCloud") : tracks[current].titel;
+  const title = current === null ? (nowTitle ?? "Alle Stücke") : tracks[current].titel;
   const ready = status === "ready";
   const canSkip = current === null || tracks.length > 1;
   const linkTarget = current === null ? SITE.links.soundcloud : sourceUrl(current);
-  const state =
-    status === "error" ? "SoundCloud nicht erreichbar" : status === "loading" ? "lädt …" : playing ? "läuft gerade" : "pausiert";
+  const failed = status === "error";
+  // Kurz halten: Die Zeile hat auf dem iPhone SE nur gut 230 px, und der SoundCloud-Link muss immer ganz sichtbar bleiben
+  const state = failed ? "nicht erreichbar" : status === "loading" ? "lädt …" : playing ? "läuft" : "pausiert";
 
   return (
     <div className="flex w-full flex-col justify-center gap-2 md:flex-row md:items-center md:gap-5">
@@ -92,22 +93,31 @@ function Controls() {
             <span aria-hidden="true">{toInscription(title)}</span>
             <span className="sr-only">{title}</span>
           </p>
-          <p className="meta flex items-center gap-2 truncate">
+          <p className="meta flex items-center gap-3">
             {playing && (
-              <span className="flex h-3 items-end gap-0.5" aria-hidden="true">
+              <span className="flex h-3 shrink-0 items-end gap-0.5" aria-hidden="true">
                 {[0.6, 1, 0.45, 0.8].map((h, i) => (
                   <span key={i} className="w-0.5 bg-accent-hot motion-safe:animate-pulse" style={{ height: `${h * 100}%`, animationDelay: `${i * 150}ms` }} />
                 ))}
               </span>
             )}
-            <span className={playing ? "text-accent-hot" : undefined}>{state}</span>
-            <span aria-hidden="true">·</span>
-            <a href={linkTarget} target="_blank" rel="noopener noreferrer" className="normal-case tracking-normal text-muted underline decoration-line underline-offset-2 hover:text-fg">
+            <span className={`min-w-0 truncate ${playing ? "text-accent-hot" : ""}`}>
+              {failed && <span className="sr-only">SoundCloud </span>}
+              {state}
+            </span>
+            {/* Im Fehlerfall steht der Link vorn und liest sich als Satz: „SoundCloud nicht erreichbar“ */}
+            <a
+              href={linkTarget}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`smallcaps shrink-0 text-[0.8125rem] normal-case text-muted underline decoration-line underline-offset-2 hover:text-fg ${failed ? "-order-1" : ""}`}
+            >
               SoundCloud<span className="sr-only"> (neues Fenster)</span>
             </a>
           </p>
         </div>
-        {canSkip && (
+        {/* Ohne erreichbaren Player ist „Weiter“ wirkungslos; der Platz geht an die Fehlermeldung */}
+        {canSkip && !failed && (
           <button type="button" onClick={next} disabled={!ready} aria-label="Nächstes Stück" className={iconButton}>
             <SkipForward className="size-4" aria-hidden="true" />
           </button>

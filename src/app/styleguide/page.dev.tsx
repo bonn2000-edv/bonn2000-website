@@ -205,7 +205,7 @@ export default async function StyleguidePage() {
                 <span key={i} className="w-1 bg-accent-hot motion-safe:animate-pulse" style={{ height: `${h * 100}%`, animationDelay: `${i * 150}ms` }} />
               ))}
             </span>
-            <span className="meta text-accent-hot">läuft gerade</span>
+            <span className="meta text-accent-hot">läuft</span>
           </span>
         </div>
         <p className="text-sm text-muted">Mit der Tabulatortaste durchgehen: Jeder Fokus zeigt einen 2-px-Ring in --accent.</p>

@@ -18,12 +18,14 @@ export type VoxelSceneProps = Omit<VoxelArcProps, "children" | "signal"> & {
   audio?: boolean;
   /** eigener Signal-Eingang, z. B. für die Demo im Styleguide */
   driver?: VoxelSignal;
+  /** Horizont auf kleinen Bildschirmen (dort steht der Hero-Inhalt tiefer) */
+  horizonSmall?: number;
 };
 
 /** Kleine Bildschirme: weniger Voxel und geringere Pixeldichte schonen Akku und GPU */
 function deviceDefaults() {
   const small = window.matchMedia("(max-width: 40rem)").matches;
-  return { density: small ? 0.6 : 1, dpr: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2) };
+  return { small, density: small ? 0.6 : 1, dpr: Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2) };
 }
 
 const between = ([a, b]: readonly [number, number], t: number) => a + (b - a) * t;
@@ -38,9 +40,10 @@ export default function VoxelSceneClient({
   interactive = true,
   audio = false,
   driver,
+  horizonSmall,
   ...rest
 }: VoxelSceneProps) {
-  const [device] = useState(deviceDefaults);
+  const [{ small, ...device }] = useState(deviceDefaults);
   const arcRef = useRef<VoxelArcHandle>(null);
   const { tracks } = usePlayer();
   const colors = useMemo(
@@ -67,6 +70,7 @@ export default function VoxelSceneClient({
       ref={arcRef}
       {...device}
       {...rest}
+      horizon={small && horizonSmall !== undefined ? horizonSmall : rest.horizon}
       {...colors}
       grain={grain}
       interactive={interactive}

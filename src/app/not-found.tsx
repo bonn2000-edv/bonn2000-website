@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Seite nicht gefunden", robots: { ind
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-[calc(100svh-var(--player-h)-env(safe-area-inset-bottom))] max-w-3xl flex-col items-center justify-center gap-6 px-6 py-16 text-center">
+    <main id="inhalt" className="mx-auto flex min-h-[calc(100svh-var(--player-h)-env(safe-area-inset-bottom))] max-w-3xl flex-col items-center justify-center gap-6 px-6 py-16 text-center">
       <SurveyMark className="size-10 text-line" />
       <p className="meta">Error 404</p>
       <Inscription as="h1" text="Via non inventa" className="block text-3xl text-fg sm:text-5xl" />

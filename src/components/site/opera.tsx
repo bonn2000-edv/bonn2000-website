@@ -1,32 +1,30 @@
+import { BrandLogo } from "@/components/brand-logo";
 import { Inscription } from "@/components/inscription";
 import { SurveyMark } from "@/components/ornaments";
 import { PlayButton } from "@/components/player/play-button";
 import { SITE } from "@/config/site";
 import { COVER_WIDTHS, type Track } from "@/lib/content";
-import { toRoman } from "@/lib/inscription";
 import { ExternalLink } from "./external-link";
 import { Missing } from "./missing";
-import { SectionHeading } from "./section-heading";
+import { Section } from "./section";
 
 export type OperaTrack = Track & { hasCover: boolean };
 
-const SIZES = "(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 100vw";
 const srcSet = (slug: string, ext: string) => COVER_WIDTHS.map((w) => `/covers/${slug}-${w}.${ext} ${w}w`).join(", ");
 
-function Cover({ track }: { track: OperaTrack }) {
+function Cover({ track, sizes, className }: { track: OperaTrack; sizes: string; className?: string }) {
   if (!track.hasCover) {
     return (
-      <div className="flex aspect-square flex-col items-center justify-center gap-4 p-6 text-center">
+      <div className={`flex aspect-square flex-col items-center justify-center gap-4 p-4 text-center ${className ?? ""}`}>
         <SurveyMark className="size-8 text-line" />
-        <Inscription text={track.titel} className="text-xl text-fg" />
         <Missing what={`Cover ${track.cover ?? `covers/${track.slug}.png`}`} className="text-xs" />
       </div>
     );
   }
   return (
     <picture>
-      <source type="image/avif" srcSet={srcSet(track.slug, "avif")} sizes={SIZES} />
-      <source type="image/webp" srcSet={srcSet(track.slug, "webp")} sizes={SIZES} />
+      <source type="image/avif" srcSet={srcSet(track.slug, "avif")} sizes={sizes} />
+      <source type="image/webp" srcSet={srcSet(track.slug, "webp")} sizes={sizes} />
       <img
         src={`/covers/${track.slug}-640.webp`}
         alt={`Cover von „${track.titel}“`}
@@ -34,52 +32,94 @@ function Cover({ track }: { track: OperaTrack }) {
         height={960}
         loading="lazy"
         decoding="async"
-        className="block aspect-square w-full object-cover"
+        className={`block aspect-square w-full object-cover ${className ?? ""}`}
       />
     </picture>
   );
 }
 
+const linkClass = "smallcaps min-h-11 text-[0.9375rem] text-muted transition-colors hover:text-fg";
+
+/** Das neueste Stück (erster Eintrag in tracks.json) groß, wie ein Plattencover im Regal ganz vorn */
+function Feature({ track }: { track: OperaTrack }) {
+  return (
+    <article className="grid gap-8 sm:grid-cols-8 sm:gap-x-6">
+      <div className="frame-double p-3 sm:col-span-4">
+        <Cover track={track} sizes="(min-width: 48rem) 28vw, 90vw" />
+      </div>
+      <div className="flex flex-col justify-end gap-5 sm:col-span-4">
+        <p className="gloss">Neuestes Stück</p>
+        <Inscription as="h3" text={track.titel} className="block text-[1.75rem] leading-tight text-fg sm:text-4xl" />
+        <p className="meta flex gap-4">
+          <span>{track.jahr}</span>
+          {track.bpm ? <span>{track.bpm} BPM</span> : null}
+        </p>
+        <PlayButton source={0} label="Abspielen" context={track.titel} variant="ring" />
+        <div className="flex flex-wrap gap-x-6">
+          <ExternalLink href={track.soundcloudUrl} className={linkClass}>SoundCloud</ExternalLink>
+          {track.spotifyUrl && <ExternalLink href={track.spotifyUrl} className={linkClass}>Spotify</ExternalLink>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Werkverzeichnis: alle Stücke als Zeilen auf Haarlinien */
+function Catalogue({ tracks }: { tracks: OperaTrack[] }) {
+  return (
+    <ol className="mt-16 border-t border-line" aria-label="Alle Stücke">
+      {tracks.map((t, i) => (
+        <li key={t.slug} className="grid grid-cols-[3.25rem_1fr_auto] items-center gap-x-4 border-b border-line py-3 sm:grid-cols-[3.5rem_4rem_1fr_6rem_auto]">
+          <div className="hidden sm:block">
+            {t.hasCover ? (
+              <Cover track={t} sizes="56px" className="size-14" />
+            ) : (
+              // zu klein für den Platzhaltertext: gestricheltes Feld in derselben Sprache wie <Missing>
+              <span className="block size-14 border border-dashed border-line" title={`[[FEHLT: Cover ${t.cover ?? `covers/${t.slug}.png`}]]`}>
+                <span className="sr-only">[[FEHLT: Cover]]</span>
+              </span>
+            )}
+          </div>
+          <span className="meta tabular-nums">{t.jahr}</span>
+          <Inscription text={t.titel} className="block min-w-0 text-base leading-snug tracking-[0.16em] text-fg sm:text-lg sm:tracking-[0.22em]" />
+          <span className="meta hidden tabular-nums sm:block">{t.bpm ? `${t.bpm} BPM` : ""}</span>
+          <PlayButton source={i} label="Abspielen" context={t.titel} className="justify-self-end text-sm" />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Ohne tracks.json: das ganze SoundCloud-Profil tritt als Release auf, mit der Medaille als Cover */
+function ProfileFeature() {
+  return (
+    <article className="grid gap-8 sm:grid-cols-8 sm:gap-x-6">
+      <div className="frame-double p-6 sm:col-span-4">
+        <BrandLogo alt="" sizes="(min-width: 48rem) 26vw, 80vw" className="mx-auto block aspect-square w-full max-w-sm" />
+      </div>
+      <div className="flex flex-col justify-end gap-5 sm:col-span-4">
+        <p className="gloss">Auf SoundCloud</p>
+        <Inscription as="h3" text="Alle Stücke" className="block text-[1.75rem] leading-tight text-fg sm:text-4xl" />
+        <p className="max-w-[40ch] text-muted">Der Player spielt das ganze Profil von BONN·2000, ein Stück nach dem anderen.</p>
+        <PlayButton source={null} label="Profil abspielen" variant="ring" />
+        <ExternalLink href={SITE.links.soundcloud} className={linkClass}>Profil auf SoundCloud</ExternalLink>
+        <Missing what="Stücke in content/tracks.json" className="self-start text-xs" />
+      </div>
+    </article>
+  );
+}
+
 export function Opera({ tracks }: { tracks: OperaTrack[] }) {
   return (
-    <section id="opera" aria-labelledby="opera-title" className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
-      <SectionHeading id="opera-title" chapter={1} latin="Opera" german="Werke · alle Stücke" />
+    <Section id="opera" latin="Opera" german="Werke">
       {tracks.length ? (
-        <ol className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {tracks.map((t, i) => (
-            <li key={t.slug} className="space-y-5">
-              <div className="frame-double p-3">
-                <Cover track={t} />
-              </div>
-              <div className="space-y-1">
-                <Inscription as="h3" text={t.titel} className="block text-2xl text-fg" />
-                <p className="meta">
-                  ANNO {toRoman(t.jahr)}
-                  {t.bpm ? ` · ${t.bpm} BPM` : null}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-                <PlayButton source={i} label="Abspielen" context={t.titel} className="text-accent hover:text-accent-hot" />
-                <ExternalLink href={t.soundcloudUrl} className="min-h-11 text-sm text-muted hover:text-fg">SoundCloud</ExternalLink>
-                {t.spotifyUrl && (
-                  <ExternalLink href={t.spotifyUrl} className="min-h-11 text-sm text-muted hover:text-fg">Spotify</ExternalLink>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <>
+          <Feature track={tracks[0]} />
+          <Catalogue tracks={tracks} />
+        </>
       ) : (
-        <div className="frame-double space-y-5 p-6 sm:p-10">
-          <Missing what="Stücke in content/tracks.json" />
-          <p className="max-w-prose text-muted">
-            Bis die Liste steht, spielt der Player alle Stücke aus dem SoundCloud-Profil von BONN·2000.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <PlayButton source={null} label="Profil abspielen" className="text-accent hover:text-accent-hot" />
-            <ExternalLink href={SITE.links.soundcloud} className="min-h-11 text-sm text-muted hover:text-fg">Profil auf SoundCloud</ExternalLink>
-          </div>
-        </div>
+        <ProfileFeature />
       )}
-    </section>
+    </Section>
   );
 }

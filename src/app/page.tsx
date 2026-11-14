@@ -23,6 +23,8 @@ export default async function Home() {
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero claimHtml={claimHtml} firstSource={tracks.length ? 0 : null} />
+      {/* Ziel des Sprunglinks: der Hero enthält nur Navigation und „Hören“ */}
+      <div id="inhalt" />
       <Opera tracks={opera} />
       <DeNobis aboutHtml={aboutHtml} />
       <Viae />

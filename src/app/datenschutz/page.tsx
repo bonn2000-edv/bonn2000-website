@@ -14,7 +14,7 @@ export default function DatenschutzPage() {
   return (
     <LegalPage title="Datenschutz">
       {/* Nach der rechtlichen Prüfung entfernen (BRIEF.md, Abschnitt 9) */}
-      <p className="meta normal-case tracking-normal">Hinweis: Vor der Veröffentlichung rechtlich prüfen lassen.</p>
+      <p className="gloss">Hinweis: Vor der Veröffentlichung rechtlich prüfen lassen.</p>
 
       <h2>Kurz gesagt</h2>
       <p>
@@ -71,7 +71,7 @@ export default function DatenschutzPage() {
         Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO).
       </p>
 
-      <p className="meta normal-case tracking-normal">Stand: November 2026</p>
+      <p className="gloss">Stand: November 2026</p>
     </LegalPage>
   );
 }

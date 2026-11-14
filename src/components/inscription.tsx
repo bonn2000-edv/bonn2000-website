@@ -15,7 +15,8 @@ type InscriptionProps = {
  */
 export function Inscription({ text, as: Tag = "span", id, className }: InscriptionProps) {
   return (
-    <Tag id={id} className={cn("inscription", className)}>
+    // translate="no": Namen und lateinische Titel nicht automatisch übersetzen lassen
+    <Tag id={id} className={cn("inscription", className)} translate="no">
       {/* Nach jedem Interpunkt eine unsichtbare Umbruchstelle, sonst brechen lange Titel nicht um */}
       <span aria-hidden="true">{toInscription(text).replaceAll("·", "·\u200B")}</span>
       <span className="sr-only">{text}</span>
