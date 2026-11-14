@@ -10,15 +10,12 @@ export function Section({
   id,
   latin,
   german,
-  aside,
   children,
   className,
 }: {
   id: string;
   latin: string;
   german: string;
-  /** leise Randnotiz oder Ornament unter dem Namen (nur ab md) */
-  aside?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
@@ -28,7 +25,6 @@ export function Section({
         <header className="col-span-12 mb-10 md:col-span-4 md:mb-0">
           <Inscription as="h2" id={`${id}-title`} text={latin} className="block text-[2rem] leading-tight text-fg sm:text-[2.75rem]" />
           <p className="gloss mt-2 text-lg">{german}</p>
-          {aside && <div className="mt-10 hidden md:block">{aside}</div>}
         </header>
         <div className="col-span-12 min-w-0 md:col-span-8 md:col-start-5">{children}</div>
       </div>

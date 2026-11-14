@@ -9,6 +9,8 @@ export type PlayerTrack = { slug: string; titel: string; soundcloudUrl: string; 
 // --- Einwilligung: der einzige Eintrag, den die Seite lokal speichert ------------------------
 const CONSENT_KEY = "bonn2000.soundcloud-consent";
 const CONSENT_EVENT = "bonn2000:consent";
+/** So lange darf das Widget bis READY brauchen, dann zeigt die Leiste den Weg zu SoundCloud */
+const READY_TIMEOUT_MS = 20_000;
 function readConsent() {
   try {
     return localStorage.getItem(CONSENT_KEY) === "granted";
@@ -178,6 +180,13 @@ export function PlayerProvider({ tracks, children }: { tracks: PlayerTrack[]; ch
     };
   }, [consent]);
 
+  // Meldet sich das Widget nie (Blocker, schwaches Netz), stünde sonst endlos „lädt …“ da; ein spätes READY hebt das auf
+  useEffect(() => {
+    if (!consent || ready || error) return;
+    const timer = window.setTimeout(() => setError(true), READY_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [consent, ready, error]);
+
   /** Bindet das gerade eingefügte iframe; nur aufrufen, wenn apiReady */
   const attachWidget = useCallback(
     (iframe: HTMLIFrameElement) => {
@@ -190,6 +199,7 @@ export function PlayerProvider({ tracks, children }: { tracks: PlayerTrack[]; ch
       widget.bind(E.READY, () => {
         widgetRef.current = widget;
         setReady(true);
+        setError(false);
         updateTitle();
         const wanted = pendingRef.current;
         pendingRef.current = undefined;

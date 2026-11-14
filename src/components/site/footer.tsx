@@ -17,7 +17,8 @@ export function Footer() {
             <Inscription text={SITE.name} className="block text-sm" />
             <Inscription text={`Anno ${toRoman(SITE.year)}`} className="block text-xs" />
           </p>
-          <Meander units={12} className="h-3 w-44 text-line opacity-60" />
+          {/* w-auto: Breite aus dem Seitenverhältnis, sonst zentriert die SVG den Mäander mit Einzug */}
+          <Meander units={12} className="h-3 w-auto text-line opacity-60" />
         </div>
         <nav aria-label="Rechtliches" className="col-span-12 md:col-span-8 md:col-start-5">
           <ul className="flex flex-wrap gap-x-8">

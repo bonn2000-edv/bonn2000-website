@@ -93,13 +93,16 @@ function Catalogue({ tracks }: { tracks: OperaTrack[] }) {
 /** Ohne tracks.json: das ganze SoundCloud-Profil tritt als Release auf, mit der Medaille als Cover */
 function ProfileFeature() {
   return (
-    <article className="grid gap-8 sm:grid-cols-8 sm:gap-x-6">
-      <div className="frame-double p-6 sm:col-span-4">
-        <BrandLogo alt="" sizes="(min-width: 48rem) 26vw, 80vw" className="mx-auto block aspect-square w-full max-w-sm" />
+    // Die Medaille steht schon groß im Hero; hier nur klein als „Cover“ des Profils
+    <article className="grid grid-cols-[6rem_1fr] items-center gap-x-5 gap-y-8 sm:grid-cols-[8rem_1fr] sm:gap-x-8">
+      <div className="frame-double p-3">
+        <BrandLogo alt="" sizes="(min-width: 40rem) 8rem, 6rem" className="block aspect-square w-full" />
       </div>
-      <div className="flex flex-col justify-end gap-5 sm:col-span-4">
+      <div className="min-w-0">
         <p className="gloss">Auf SoundCloud</p>
-        <Inscription as="h3" text="Alle Stücke" className="block text-[1.75rem] leading-tight text-fg sm:text-4xl" />
+        <Inscription as="h3" text="Alle Stücke" className="mt-1 block text-[1.5rem] leading-tight text-fg sm:text-4xl" />
+      </div>
+      <div className="col-span-2 flex flex-col gap-5">
         <p className="max-w-[40ch] text-muted">Der Player spielt das ganze Profil von BONN·2000, ein Stück nach dem anderen.</p>
         <PlayButton source={null} label="Profil abspielen" variant="ring" />
         <ExternalLink href={SITE.links.soundcloud} className={linkClass}>Profil auf SoundCloud</ExternalLink>

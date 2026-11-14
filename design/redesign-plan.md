@@ -76,10 +76,11 @@ Desktop                                        Mobil (375)
 | Nummerierung I, II, III über den Sektionen | **raus**: Die Sektionen sind keine Abfolge |
 | Gefüllter „Hören“-Knopf (laut `editorial` ein Fehler) | **ersetzt** durch einen Ring-Knopf, der die Punkte der Medaille zitiert |
 | Zentrierter Hero | bleibt bewusst: Die Medaille steigt wie ein Gestirn über dem Voxel-Meer auf; das ist der Signaturmoment |
-| Leerzustand der Werkliste als Rahmen mit Links | **ersetzt**: Das SoundCloud-Profil erscheint als „Release“ mit der Medaille als Cover, bis Stücke da sind |
+| Leerzustand der Werkliste als Rahmen mit Links | **ersetzt**: Das SoundCloud-Profil erscheint als „Release“ mit der Medaille als kleinem Cover (96/128 px), bis Stücke da sind; groß steht die Medaille nur im Hero |
 | Tagline „Acid Techno · ANNO MMXXVI“ | gekürzt auf die ANNO-Zeile; das Genre steht im Über-uns-Text („weniger ist mehr“) |
 
 ## Nachbesserungen aus der Prüfung
 
 - **Statuszeile der Player-Leiste:** Der Mittelpunkt zwischen Status und Link ist raus (Regel oben). „läuft gerade“ heißt jetzt „läuft“, weil die Zeile auf dem iPhone SE nur gut 230 px breit ist. Im Fehlerfall steht dort „SoundCloud nicht erreichbar“, und „SoundCloud“ ist der Link zum Ausweichen. Der wirkungslose Weiter-Knopf ist dann ausgeblendet.
 - **Lesbarkeit über den Wellen:** Auf Laptops (1024–1440 px) liegt der Wellenkamm genau hinter Claim und „Hören“. Beide bekommen einen dunklen Hof (`.pool`). Gemessen am hellsten Hintergrundpixel hinter dem Text: vorher bis hinunter auf 3,2:1, jetzt mindestens 5,2:1 (5 Viewports, je 3 Wellenstände).
+- **Feinschliff:** Die Medaille stand zweimal groß untereinander (Hero und Werke, mobil war die zweite sogar größer); jetzt nur noch klein als Profil-Cover. Die Höhenlinien neben „Über uns“ sind weg, weil sie nichts aussagen. Der Mäander im Kolophon fluchtet links (die SVG wurde in einer zu breiten Box zentriert).
