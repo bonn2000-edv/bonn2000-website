@@ -1,0 +1,14 @@
+{
+  "name": "bonn2000-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "assets": "node tools/assets.mjs",
+    "audio": "node tools/audio.mjs",
+    "waves": "node tools/waves.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.5"
+  }
+}

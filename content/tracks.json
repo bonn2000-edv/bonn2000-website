@@ -1,0 +1,106 @@
+[
+  {
+    "slug": "cicada",
+    "titel": "CICADA",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/cicada",
+    "cover": "covers/cicada.jpg",
+    "jahr": 2026,
+    "datum": "2026-11-10",
+    "dauer": 300,
+    "genre": "Techno",
+    "bpm": 152,
+    "drop": 221,
+    "soundcloudId": 2435805063
+  },
+  {
+    "slug": "stomping-on-the-ground",
+    "titel": "Stomping on the ground",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/stomping-on-the-ground",
+    "cover": "covers/stomping-on-the-ground.jpg",
+    "jahr": 2026,
+    "datum": "2026-10-21",
+    "dauer": 429,
+    "genre": "Techno",
+    "soundcloudId": 2423482230
+  },
+  {
+    "slug": "amor-angelus-est",
+    "titel": "Amor Angelus Est",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/amor-angelus-est",
+    "cover": "covers/amor-angelus-est.jpg",
+    "jahr": 2026,
+    "datum": "2026-08-05",
+    "dauer": 315,
+    "genre": "Techno",
+    "soundcloudId": 2375430083
+  },
+  {
+    "slug": "puer-cum-fistula",
+    "titel": "Puer Cum Fistula",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/puer-cum-fistula",
+    "cover": "covers/puer-cum-fistula.jpg",
+    "jahr": 2026,
+    "datum": "2026-07-02",
+    "dauer": 298,
+    "genre": "Techno",
+    "soundcloudId": 2352101084
+  },
+  {
+    "slug": "antlia-aeris",
+    "titel": "Antlia Aeris",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/antlia-aeris",
+    "cover": "covers/antlia-aeris.jpg",
+    "jahr": 2026,
+    "datum": "2026-06-12",
+    "dauer": 311,
+    "genre": "Techno",
+    "soundcloudId": 2338092350
+  },
+  {
+    "slug": "semita-per-vallem",
+    "titel": "Semita Per Vallem",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/semita-per-vallem",
+    "cover": "covers/semita-per-vallem.jpg",
+    "jahr": 2026,
+    "datum": "2026-06-12",
+    "dauer": 304,
+    "genre": "Techno",
+    "soundcloudId": 2338086743
+  },
+  {
+    "slug": "fungi-tuscani",
+    "titel": "Fungi Tuscani",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/fungi-tuscani",
+    "cover": "covers/fungi-tuscani.jpg",
+    "jahr": 2026,
+    "datum": "2026-06-03",
+    "dauer": 308,
+    "genre": "Trance",
+    "soundcloudId": 2332567355
+  },
+  {
+    "slug": "floating-on-the-victory",
+    "versteckt": true,
+    "titel": "Floating on the Victory",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/floating-on-the-victory",
+    "cover": "covers/floating-on-the-victory.jpg",
+    "jahr": 2026,
+    "datum": "2026-05-15",
+    "dauer": 356,
+    "genre": "House",
+    "bpm": 120,
+    "soundcloudId": 2321125319
+  },
+  {
+    "slug": "pinebush",
+    "versteckt": true,
+    "titel": "Pinebush",
+    "soundcloudUrl": "https://soundcloud.com/bonn2000-218961695/pinebush",
+    "cover": "covers/pinebush.jpg",
+    "jahr": 2026,
+    "datum": "2026-04-09",
+    "dauer": 424,
+    "genre": "Techno",
+    "soundcloudId": 2299360268
+  }
+]

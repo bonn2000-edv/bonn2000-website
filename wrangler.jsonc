@@ -1,15 +1,9 @@
-// Cloudflare Workers mit Static Assets: liefert den statischen Export aus out/ aus (kein Worker-Code).
-// Doku: https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/
+// Cloudflare Workers mit Static Assets: liefert den Ordner site/dist aus (er entsteht mit `npm run build`).
+// Ablauf und Einrichtung: DEPLOY.md
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  // muss dem Worker-Namen im Cloudflare-Dashboard entsprechen (sonst schlägt Workers Builds fehl)
   "name": "bonn2000-website",
   "compatibility_date": "2026-11-04",
   "assets": {
-    "directory": "./out",
-    // unbekannte Pfade: out/404.html mit Status 404
-    "not_found_handling": "404-page",
-    // /impressum → out/impressum.html
-    "html_handling": "auto-trailing-slash"
+    "directory": "./site/dist"
   }
 }

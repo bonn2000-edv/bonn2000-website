@@ -1,0 +1,34 @@
+[
+  {
+    "source": "drachenfels-nebel.jpg",
+    "file": "drachenfels.avif",
+    "focus": "64% 50%",
+    "alt": "Die Burgruine Drachenfels ragt aus dichtem Nebel",
+    "altEn": "The ruin of Drachenfels castle rising out of thick fog",
+    "caption": "Der Drachenfels im Nebel, bei Königswinter, südöstlich von Bonn.",
+    "captionEn": "The Drachenfels in fog, near Königswinter, south-east of Bonn.",
+    "title": "Burg Drachenfels im Nebel",
+    "creator": "Thomas from Bonn, Germany",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Burg_Drachenfels_im_Nebel_(15778567380).jpg",
+    "tone": 0.55
+  },
+  {
+    "source": "inschrift.jpg",
+    "file": "legio.avif",
+    "focus": "50% 50%",
+    "contain": true,
+    "alt": "Römische Steintafel mit der Inschrift LEG I M, Pia Fidelis Antoniniana",
+    "altEn": "Roman stone tablet inscribed LEG I M, Pia Fidelis Antoniniana",
+    "caption": "Stein der Legio I Minervia, die ab dem Jahr 83 im Lager Bonna lag. Die Schrift unserer Cover folgt solchen Inschriften.",
+    "captionEn": "A stone of Legio I Minervia, stationed in the camp Bonna from AD 83. The lettering on our covers follows inscriptions like this.",
+    "title": "AE 1931,11",
+    "creator": "Heiko Fischer",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:AE_1931,11.jpg",
+    "tone": 0.62,
+    "contrast": 1.5
+  }
+]

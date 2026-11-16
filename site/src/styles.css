@@ -1,0 +1,708 @@
+/* BONN·2000 – eine Datei, keine Abhängigkeiten. build.mjs bettet sie samt Schriften in dist/index.html ein.
+   Aufbau: Schriften · Tokens · Grundlagen · Leiste · Hero · Opera · De nobis · Bonna · Sequere · Kontakt · Schluss · Player · Bewegung
+   Leitgedanke: zwei Hälften und eine Linie dazwischen (Maske, Verzeichnis und Tafel, Bildpaar, Siegel). */
+
+@font-face { font-family: Cinzel; src: url(@asset/fonts/cinzel.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url(@asset/fonts/garamond.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+
+:root {
+  /* Farben aus Logo und Covern */
+  --night: #0b0a08;
+  --oxide: #1a1714;
+  --bone: #e5ddcb;
+  --silver: #bdb6a8;
+  --bronze: #7a6744;
+  --acid: #a5b142;
+  --acid-hot: #d7e279;
+  --aurum: #b39a62; /* die goldene Maskenhälfte, flach (kleines Siegel im Player) */
+
+  --bg: var(--night);
+  --surface: var(--oxide);
+  --ink: var(--bone);
+  --muted: var(--silver);
+  --accent: var(--acid);
+  --accent-hot: var(--acid-hot);
+
+  /* Fünf Schriftgrößen; dazu kommen nur die Namen der Wege in „Sequere“, die sich nach der Zeilenbreite richten */
+  --fs-nomen: clamp(4.25rem, 25vw, 9rem);
+  --fs-titulus: clamp(3rem, 7vw, 6.5rem);
+  --fs-statement: clamp(1.5rem, 2.2vw, 2rem);
+  --fs-text: 1.25rem;
+  --fs-small: 1.0625rem;
+  --display: Cinzel, "Times New Roman", serif;
+  --text: "EB Garamond", Georgia, serif;
+
+  --gutter: clamp(16px, 2.4vw, 32px);
+  --gap: clamp(24px, 4vw, 64px);
+  --section: clamp(88px, 10vw, 160px);
+  --block: clamp(40px, 5vw, 72px); /* Abstand zwischen den Teilen einer Sektion */
+  --bar-h: 48px;
+  --player-h: 0px; /* app.js setzt die echte Höhe, sobald die Player-Leiste sichtbar ist */
+
+  /* Alle Zeiten hängen am Takt von CICADA: 152 BPM, ein Schlag dauert 395 ms */
+  --beat: 395ms;
+  --t-press: calc(var(--beat) / 4);
+  --t-hover: calc(var(--beat) / 2);
+  --t-reveal: calc(var(--beat) * 2);
+  --t-open: calc(var(--beat) * 3);
+  --step: calc(var(--beat) / 4);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+}
+@media (min-width: 900px) { :root { --fs-nomen: clamp(4.5rem, 7.6vw, 11rem); } }
+
+/* ---------- Grundlagen ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: var(--bar-h); scroll-padding-bottom: var(--player-h); }
+body { margin: 0; font: 400 var(--fs-text) / 1.5 var(--text); padding-bottom: var(--player-h); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; }
+::selection { background: var(--accent); color: var(--night); }
+:focus-visible { outline: 2px solid var(--accent-hot); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sprite { position: absolute; }
+/* Die Acid-Linie: ohne Skript ein gefärbter Strich; mit Skript zeichnet linea.js sie als Saite, die schwingen kann */
+.linea { position: relative; }
+.linea.is-string { background: none; }
+.linea-svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; }
+.linea-svg path { fill: none; stroke: var(--accent-hot); }
+.fehlt { background: var(--accent-hot); color: var(--night); padding: 0 0.3em; }
+
+.skip { position: fixed; left: var(--gutter); top: 8px; z-index: 60; padding: 12px 16px; background: var(--ink); color: var(--night); translate: 0 -200%; }
+.skip:focus { translate: 0; }
+
+/* Eine Schaltflächenform auf der ganzen Seite: eckig, flach, gefüllt */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.4em; background: var(--accent); color: var(--night); font: 600 var(--fs-small) / 1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: background-color var(--t-hover) ease, scale var(--t-press) var(--ease-out); }
+.btn:hover { background: var(--accent-hot); }
+.btn:active { scale: 0.97; }
+.link { display: inline-block; padding-block: 0.6em; text-decoration: underline; text-decoration-color: var(--bronze); text-decoration-thickness: 1px; text-underline-offset: 0.3em; transition: color var(--t-hover) ease, text-decoration-color var(--t-hover) ease; }
+.link:hover { color: var(--accent-hot); text-decoration-color: currentColor; }
+
+/* Sektionsname: lateinisch groß, die deutsche Zeile gehört zur selben Überschrift */
+.titulus { font-weight: 400; }
+.titulus [lang="la"] { display: block; font: 500 var(--fs-titulus) / 0.95 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
+.titulus-de { display: block; margin-top: 0.75rem; font-size: var(--fs-statement); line-height: 1.2; }
+.statement { font-size: var(--fs-statement); line-height: 1.25; }
+.opera, .nobis { max-width: 1560px; margin-inline: auto; padding: var(--section) var(--gutter) 0; }
+/* Sprung aus der Leiste: die Sektion landet mit ihrer Überschrift knapp unter der Leiste, nicht mit ihrem leeren Rand */
+.opera, .nobis, .sequere, .scribe { scroll-margin-top: calc(40px - var(--section)); }
+
+/* ---------- Leiste ----------
+   Über dem Hero steht sie frei: nur Schrift, keine Fläche. Danach ist sie eine schmale Leiste auf Nachtgrund, immer an
+   derselben Stelle. In ihrer Unterkante läuft die Acid-Linie: ihr heller Teil zeigt, wie weit man auf der Seite ist,
+   und sie schwingt mit der Musik wie jede Acid-Linie der Seite. Die Sektion, in der man ist, ist gelbgrün und trägt
+   einen kleinen Strich, der aus der Linie aufsteigt. (Aus drei Fassungen in zwei Jury-Runden entwickelt.)
+   Frei ist die Leiste erst, wenn das Skript weiß, dass der Hero im Bild steht (.js, .past-hero): ohne Skript hat sie
+   von Anfang an ihren Grund. */
+.bar { --bar-gap: clamp(12px, 2vw, 28px); position: fixed; inset: 0 0 auto; z-index: 50; height: var(--bar-h); display: flex; align-items: center; gap: var(--bar-gap); padding-inline: var(--gutter); background: var(--bg); font: 600 0.875rem / 1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; transition: background-color var(--t-hover) ease; }
+.js:not(.past-hero) .bar { background: none; }
+/* Die Marke: die zwei Hälften des Siegels, dazwischen der Name (das Siegel selbst wäre für die schmale Leiste zu klein).
+   Auf dem Telefon stehen nur die beiden Hälften, dicht beieinander wie im Siegel. */
+.bar-mark { display: flex; align-items: center; gap: 0.7em; margin-right: auto; min-height: 44px; text-decoration: none; transition: opacity var(--t-hover) ease, visibility var(--t-hover); }
+.bar-half { flex: none; width: auto; height: 30px; }
+.bar-mark:hover .bar-name { color: var(--accent-hot); }
+/* Solange der Hero im Bild ist, gehört die Bühne dem großen Namen: die kleine Wortmarke erscheint erst danach.
+   (visibility nimmt sie auch aus der Tab-Reihenfolge.) */
+.js:not(.past-hero) .bar-mark { opacity: 0; visibility: hidden; }
+.bar-nav { display: flex; }
+.bar-nav a { --sep: 1.8em; position: relative; display: flex; align-items: center; min-height: 44px; white-space: nowrap; text-decoration: none; transition: color var(--t-hover) ease; }
+.bar-nav a:hover { color: var(--accent-hot); }
+/* Trennpunkte wie in den Inschriften; sie stehen neben dem Link, nicht in seinem Textfluss */
+.bar-nav a ~ a { margin-left: var(--sep); }
+.bar-nav a ~ a::before { content: "·"; position: absolute; left: calc(-1 * var(--sep)); width: var(--sep); text-align: center; color: var(--bronze); }
+/* Wo bin ich: app.js setzt aria-current auf den Link der Sektion, die die Bildmitte deckt */
+.bar-nav a[aria-current] { color: var(--accent-hot); }
+.bar-nav a[aria-current]::after { content: ""; position: absolute; left: calc(50% - 1px); bottom: 1px; width: 2px; height: 10px; background: var(--accent-hot); }
+.lang { min-width: 44px; min-height: 44px; font: inherit; letter-spacing: inherit; text-transform: inherit; transition: color var(--t-hover) ease; }
+.lang:hover { color: var(--accent-hot); }
+html:not(.js) .lang, html:not(.js) [data-copy] { display: none; } /* ohne Skript täten sie nichts */
+/* „Hören“ steht von Anfang an an seinem Platz. Über dem Hero nur umrandet (die gefüllte Schaltfläche dort ist die
+   große „Jetzt hören“), danach gefüllt. */
+.bar .btn { min-height: 36px; padding-inline: 1.1em; font-size: inherit; white-space: nowrap; transition: background-color var(--t-hover) ease, color var(--t-hover) ease, scale var(--t-press) var(--ease-out); }
+.js:not(.past-hero) .bar .btn { background: none; color: var(--accent-hot); outline: 1px solid var(--accent); outline-offset: -1px; }
+.js:not(.past-hero) .bar .btn:hover { background: var(--accent); color: var(--night); }
+/* Die Linie in der Unterkante: ein dunkler Streifen, darauf der helle Teil (linea.js zeichnet ihn bis zur Stelle im
+   Bildlauf). Über dem Hero ist sie nicht zu sehen. */
+.bar-linea, .bar-linea.is-string { position: absolute; inset: auto 0 1px; height: 2px; background: var(--night); }
+.js:not(.past-hero) .bar-linea { visibility: hidden; }
+/* Tablet hochkant: fünf Links, Wortmarke und „Hören“ passen nur mit engerem Abstand in eine Zeile */
+@media (width < 900px) {
+  .bar { letter-spacing: 0.1em; }
+  .bar-nav a { --sep: 1.25em; }
+}
+@media (width < 720px) {
+  .bar { --bar-gap: 6px; }
+  /* Auf dem Telefon stehen alle fünf Links in einer Zeile, die sich seitlich schieben lässt; der angeschnittene
+     nächste Link zeigt, dass es weitergeht. app.js rückt den Link der Sektion, in der man ist, in die Mitte. */
+  .bar-nav { flex: 1 1 0; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .bar-nav::-webkit-scrollbar { display: none; }
+  .bar-nav a { flex: none; }
+  .bar-mark { --mark-w: 29px; flex: none; gap: 3px; width: var(--mark-w); margin-right: 4px; overflow: clip; }
+  .bar-name { display: none; }
+  .bar-half { height: 28px; }
+  /* über dem Hero ist die Marke fort und nimmt keinen Platz ein */
+  .js:not(.past-hero) .bar-mark { width: 0; margin-right: -6px; }
+  .bar .btn { padding-inline: 0.9em; }
+}
+
+/* ---------- Hero: das Siegel über dem Meer, der Name in zwei Ecken ---------- */
+.hero-stage { position: relative; height: 100svh; min-height: 560px; display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); row-gap: 16px; overflow: clip; padding: calc(var(--bar-h) + 8px) var(--gutter) calc(max(var(--gutter), env(safe-area-inset-bottom)) + var(--player-h)); transition: padding-bottom var(--t-open) var(--ease-out); }
+/* Der Grund (mare.js) füllt die ganze Bühne: unten das Meer, vom unteren Bildrand an, oben ein leiser Schein. Hinter
+   Satz, Schaltfläche und „2000“ hält der Shader das Meer dunkel, damit die Schrift lesbar darauf steht. Ohne WebGL
+   bleibt der Grund schlicht dunkel. */
+.mare { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Die Überschrift übernimmt das Raster der Bühne (subgrid), damit ihre zwei Hälften in verschiedenen Ecken stehen können.
+   Die erste Zeile ist der Ersatz für Browser ohne subgrid: dieselben drei Reihen, selbst gerechnet. */
+.nomen { grid-area: 1 / 1 / 4 / -1; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); grid-template: subgrid / subgrid; row-gap: inherit; position: relative; z-index: 2; font: 500 var(--fs-nomen) / 0.85 var(--display); letter-spacing: 0.03em; }
+.nomen-a, .nomen-b { display: block; overflow: clip; overflow-clip-margin: 0.08em; }
+.nomen-a { grid-area: 1 / 1 / 2 / -1; }
+.nomen-b { grid-area: 3 / 1 / 4 / -1; justify-self: end; }
+.nomen-a > span, .nomen-b > span { display: block; }
+/* Das Siegel füllt seine Rasterzelle als Kreis: die Zelle ist der Maßstab (cqw/cqh), nicht der Bildschirm.
+   perspective macht aus dem Kippen (Zeiger, sanftes Wiegen) eine Münze im Raum. */
+.signum { grid-area: 2 / 1 / 3 / -1; position: relative; z-index: 1; min-height: 0; display: grid; place-items: center; container-type: size; perspective: 1100px; }
+.signum .sigillum { width: min(94cqw, 94cqh); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform calc(var(--beat) * 1.5) var(--ease-out); }
+/* dunkle Scheibe im Ring, wie im Logo: das Meer scheint nicht durch die Maske */
+.signum .sigillum::before { content: ""; position: absolute; inset: 0.6%; border-radius: 50%; background: color-mix(in srgb, var(--night) 90%, transparent); }
+/* Lage der Hälften und der Achse im Siegel: Maße aus content/brand/logo.svg (viewBox 1012.34) */
+.persona { position: absolute; top: 19.1%; height: 70.7%; aspect-ratio: 542 / 1202; transform: translateZ(26px); }
+.persona img { width: 100%; height: 100%; }
+.persona-a { right: 51.87%; --out: -42vw 0; }
+.persona-b { left: 51.84%; --out: 42vw 0; }
+.signum .sigillum-linea { width: 2px; left: calc(50% - 1px); background: none; transform: translateZ(26px); transform-origin: 50% 0; }
+.linea-run { display: block; height: 100%; background: var(--accent-hot); transform-origin: 50% 0; }
+/* Vor einem Drop weichen die Hälften an der Linie auseinander (langsam), auf den Drop schlagen sie zu (90 ms) */
+.persona img { transition: translate 90ms cubic-bezier(0.7, 0, 1, 1); }
+.tensa .persona img { transition: translate calc(var(--beat) * 24) cubic-bezier(0.3, 0, 0.7, 1); }
+.tensa .persona-a img { translate: 0 -6%; }
+.tensa .persona-b img { translate: 0 6%; }
+/* Die Punkte des Rings als Lichter: über die kleinen läuft ein Licht (im Stillen gleichmäßig, mit Musik ein Punkt je
+   Achtel), die großen blitzen auf jedem Schlag. Vor einem Drop bleiben sie an, bis der Ring voll ist. */
+.gradus { fill: var(--accent-hot); }
+.gradus-parvi .gradus { opacity: 0; }
+.gradus-magni { opacity: 0; }
+.gradus-parvi .gradus.on { opacity: 1; }
+.tensa .gradus-magni { opacity: 1; }
+.tensa .gradus-magni .gradus:not(.on) { opacity: 0; }
+.hero-copy { grid-area: 4 / 1; position: relative; z-index: 2; }
+.hero-say { max-width: 30ch; }
+.hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; margin-top: 1rem; }
+.motus { color: var(--muted); font-size: var(--fs-small); }
+html:not(.js) .motus { display: none; }
+/* Breit: das Siegel steht in der Mitte über alle drei Reihen, der Name in den freien Ecken oben links und unten
+   rechts, Satz und Schaltfläche unten links. Solange kein Player da ist, stehen sie ganz unten am Bildrand; erscheint
+   er, rücken sie um seine Höhe hinauf (--player-h, mit Übergang wie auf dem Telefon). */
+@media (min-width: 900px) {
+  .hero-stage { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; row-gap: 3svh; padding-top: calc(var(--bar-h) + 2svh); padding-bottom: calc(max(3svh, 24px) + var(--player-h)); }
+  .nomen { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; grid-template: subgrid / subgrid; }
+  .signum { grid-area: 1 / 1 / 4 / -1; padding-bottom: 6svh; }
+  .signum .sigillum { width: min(100cqw, 100cqh - 6svh, 44vw); }
+  .signum .sigillum-linea { width: 3px; left: calc(50% - 1.5px); }
+  .hero-copy { grid-area: 3 / 1; align-self: end; }
+}
+
+/* ---------- Opera: Verzeichnis und Tafel ---------- */
+/* Halten beim Scrollen: passt die ganze Sektion auf den Schirm (breite Fenster), bleibt sie stehen, während der Bildlauf
+   Track für Track durch das Verzeichnis blättert, und gibt erst nach dem letzten den Weg frei. app.js misst, ob sie passt,
+   setzt .is-held, die Lage (--hold-top: die Überschrift steht unter der Leiste) und die Strecke (--hold-run). */
+/* die Strecke als eigener Block hinter der Sektion: ein Innenabstand gäbe der gehaltenen Sektion keinen Weg */
+.opera-hold.is-held::after { content: ""; display: block; height: var(--hold-run); }
+.opera-hold.is-held > .opera { position: sticky; top: var(--hold-top); }
+.opus-h { position: relative; font-weight: 400; }
+.opus-play { display: flex; align-items: center; gap: 0.6em; min-height: 44px; width: 100%; text-align: left; text-decoration: none; transition: color var(--t-hover) ease; }
+.opus-play svg, .player-next svg { flex: none; width: 24px; height: 24px; fill: currentColor; }
+.i-pause, .is-playing .i-play { display: none; }
+.is-playing .i-pause { display: block; }
+.opus-title { display: inline-block; font: 500 var(--fs-text) / 1.15 var(--display); letter-spacing: 0.05em; transform-origin: 0 50%; }
+/* Der gezeigte Track (gewählt, unter dem Zeiger, auf seiner Säule) tritt hervor: fett, gelbgrün und breit auch größer */
+.opus.is-active .opus-title { font-weight: 700; }
+.opus-play:hover, .opus.is-active .opus-play { color: var(--accent-hot); }
+.opus-meta { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: lining-nums; }
+.opus-out { margin-left: 0.6em; color: var(--ink); text-decoration-color: var(--bronze); text-underline-offset: 0.3em; white-space: nowrap; transition: color var(--t-hover) ease; }
+.opus-out:hover { color: var(--accent-hot); }
+.opera-foot { margin-top: var(--block); }
+/* Der Satz zum neuesten Stück ist die Einladung der Sektion: er steht so groß wie die Aussagen der anderen */
+.opera-foot > p:first-child { font-size: var(--fs-statement); line-height: 1.25; max-width: 44ch; }
+.opera-act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.5rem; margin-top: 1.25rem; }
+
+/* Strichfiguren (Hairline): Farben über die Variablen der Engine, passend zum Grund, auf dem sie stehen */
+.figura { --hairline-plate: var(--bg); --hairline-hi: var(--accent-hot); --hairline-edge: #cfc6b2; --hairline-mid: #8f8875; --hairline-lo: #4d483d; --hairline-stroke: 1.6; }
+.figura:not(.is-on) { display: none; } /* ohne Skript gibt es nichts zu zeichnen */
+/* Die Figuren füllen nur die Mitte ihres 400×320-Rasters. Die Bühne ragt deshalb über ihren Kasten hinaus: so steht
+   die Zeichnung selbst in voller Spaltenbreite. (Die Bühne bleibt das Raster, nach dem die Engine den Zeiger umrechnet.) */
+.figura-stage { width: 136%; margin: -8% -18%; }
+.opera, .nobis, .scribe { overflow-x: clip; } /* der leere Rand einer Bühne darf die Seite nicht verbreitern */
+.figura-columnae .figura-stage, .figura-machina .figura-stage { cursor: pointer; }
+.figura-nota { position: relative; font-size: var(--fs-small); color: var(--muted); }
+/* Die Bühne von Opera: oben die Tafel (das Cover des gewählten Tracks), darunter mit etwas Abstand eine Säule je
+   Track, zusammen genau so breit wie die Tafel. --plate ist die Breite von beidem.
+   Die Cover liegen übereinander, sichtbar ist das gewählte; die Linie links füllt sich mit dem laufenden Track. */
+.opera-stage { width: var(--plate); margin: var(--block) auto 0; }
+.plate-space { position: relative; aspect-ratio: 1; cursor: pointer; }
+.opus-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bone); clip-path: inset(100% 0 0 0); }
+.opus-cover.was-active { clip-path: inset(0); }
+.opus-cover.is-active { clip-path: inset(0); z-index: 1; }
+/* Die Zeichnung füllt die obere Hälfte ihres 400×320-Rasters in voller Breite, mit einem schmalen Abstand zur Tafel
+   (die Säulen berühren sie nie, auch nicht, wenn sie überschwingen); der leere Rest darunter zählt nicht mit und
+   fängt keine Klicks */
+.figura-columnae .figura-stage { width: 100%; margin: 0 0 -34%; clip-path: inset(0 0 41% 0); }
+.figura-columnae .figura-nota { margin-top: 0.75rem; }
+/* Die Säule des gezeigten Tracks ist gelbgrün gefüllt: die Farbe allein sagt, welcher gewählt ist */
+.figura-columnae svg path { transition: stroke var(--t-hover) ease, fill var(--t-hover) ease; }
+.figura-columnae svg .hi { fill: var(--accent); }
+.opera-linea { display: none; }
+
+/* Telefon und Tablet: oben die Bühne, darunter das Verzeichnis; die ganze Zeile spielt ab */
+@media (width < 900px) {
+  .opera { --plate: min(100%, max(40svh, 240px)); } /* so klein, dass unter den Säulen schon der erste Track steht */
+  .opera-list { display: grid; gap: 6px var(--gap); margin-top: var(--block); }
+  .opus { cursor: pointer; }
+  .opus-meta { padding-left: 36px; }
+  .opus-out { padding-block: 0.5em; }
+}
+@media (min-width: 600px) and (width < 900px) { .opera-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Breit: links Name, der Satz zum neuesten Track, das Verzeichnis und die Einladung zu folgen; rechts die Bühne.
+   Beides passt zusammen auf einen Bildschirm, es gibt kaum etwas zu scrollen. Die Breite der Bühne richtet sich nach
+   der Bildhöhe: Tafel und Säulen passen zwischen Leiste und Player (216 px sind für ihn und die Ränder freigehalten).
+   Ist das Fenster niedriger als die linke Spalte, bleibt die Bühne stehen, bis die Spalte vorbei ist (sticky). */
+@media (min-width: 900px) {
+  .opera { --plate: min(100%, max(220px, calc((100svh - var(--bar-h) - 216px) / 1.47))); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "head stage" "lead stage" "list stage" "foot stage"; grid-template-rows: auto auto auto 1fr; column-gap: var(--gap); }
+  .opera > .sec-head { grid-area: head; }
+  .opera-foot { display: contents; } /* seine zwei Teile stehen an verschiedenen Stellen der linken Spalte */
+  .opera-foot > p:first-child { grid-area: lead; margin-top: 1rem; font-size: var(--fs-text); line-height: 1.5; max-width: 54ch; }
+  .opera-list { grid-area: list; margin-top: 2rem; }
+  .opera-act { grid-area: foot; align-self: start; margin-top: 1.5rem; }
+  .opus.is-active .opus-title { scale: 1.3; }
+  .opera-stage { grid-area: stage; position: sticky; top: calc(var(--bar-h) + 24px); align-self: start; justify-self: end; margin: 0; }
+  .opera-linea { display: block; position: absolute; left: calc(var(--gap) / -2); top: 0; bottom: 2.25rem; width: 2px; background: var(--bronze); } /* neben der ganzen Bühne: Tafel und Säulen */
+  .opera-linea span { display: block; height: 100%; background: var(--accent-hot); transform-origin: 50% 0; transform: scaleY(0); }
+  .opera-linea .is-string { transform: none; } /* als Saite reicht sie selbst nur so weit, wie der Track gelaufen ist */
+  .opus { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; }
+  .opus-meta { text-align: right; white-space: nowrap; }
+}
+
+/* ---------- De nobis: links die echte Maske, an der Mittelachse geschnitten; an der Schnittkante die Linie; rechts der Text ---------- */
+.nobis { display: grid; gap: var(--block) 0; }
+.nobis-text { grid-area: text; }
+.nobis-text > * + * { margin-top: 1.25rem; }
+.nobis-say { margin-top: var(--block); }
+.nobis-say .statement span { display: block; }
+.nobis-say p + p { margin-top: 1.25rem; max-width: 52ch; }
+.nobis-face { grid-area: face; justify-self: end; }
+.nobis-linea { grid-area: linea; background: var(--accent-hot); transform-origin: 50% 0; }
+.figura-machina { grid-area: machina; max-width: 560px; }
+/* Telefon: die Maske als Nahaufnahme. Sie läuft links knapp über den Bildrand hinaus (ihre Breite hängt an der
+   Bildbreite, damit das Auge ganz im Bild bleibt), die Linie steht genau in der Bildmitte, rechts daneben nur der Claim; darunter der Text in voller Breite, dann die Maschine.
+   (Von vier Fassungen hat die Jury diese gewählt.) */
+@media (width < 720px) {
+  .nobis { --face-h: min(56svh, 110vw); grid-template-columns: calc(50% - 1px) 2px minmax(0, 1fr); grid-template-areas: "tit tit tit" "face linea claim" "para para para" "machina machina machina"; }
+  .nobis-text, .nobis-say { display: contents; }
+  .nobis .titulus { grid-area: tit; }
+  /* rechtsbündig in ihrer Spalte: was breiter ist, ragt nach links über den Bildrand */
+  .nobis-face { align-self: start; display: flex; justify-content: flex-end; }
+  .nobis-face img { flex: none; width: auto; max-width: none; height: var(--face-h); }
+  .nobis-linea { height: var(--face-h); }
+  /* der Claim steht auf Höhe des Mundes */
+  .nobis-say .statement { grid-area: claim; align-self: end; margin: 0; padding: 0 0 calc(var(--face-h) * 0.17) 16px; }
+  .nobis-say .statement span { text-wrap: balance; }
+  .nobis-say p + p { grid-area: para; margin: 0; }
+}
+/* Ab Tablet rasten Maske und Linie beim Scrollen ein und bleiben stehen, während rechts erst der Text und dann die
+   Maschine vorbeiziehen. Ihre Höhe richtet sich nach der Bildhöhe, damit sie zwischen Leiste und Player passen. */
+@media (min-width: 720px) {
+  .nobis { --face-h: min(max(100svh - var(--bar-h) - 200px, 300px), 108vw); grid-template-columns: auto 2px minmax(0, 1fr); grid-template-areas: "face linea text" "face linea machina"; grid-template-rows: auto auto; }
+  .nobis-face, .nobis-linea { position: sticky; top: calc(var(--bar-h) + 24px); align-self: start; }
+  .nobis-face img { width: auto; height: var(--face-h); }
+  .nobis-linea { height: var(--face-h); }
+  .nobis-text { padding-left: var(--gap); min-height: calc(var(--face-h) * 0.82); }
+  .figura-machina { padding-left: var(--gap); padding-bottom: 8svh; max-width: 780px; }
+}
+/* Breit steht alles nebeneinander auf einem Schirm: links die Maske, in der Mitte der Text, rechts die Maschine.
+   Der Claim der Band steht größer: er ist die Aussage der Sektion (zwei Zeilen, eine je Satz). */
+@media (min-width: 1100px) {
+  .nobis { grid-template-columns: auto 2px minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "face linea text machina"; grid-template-rows: auto; }
+  .nobis-text { min-height: 0; container-type: inline-size; }
+  /* eine Zeile, die immer in ihre Spalte passt: „DE NOBIS“ ist 5,1 Schriftgrößen breit */
+  .nobis .titulus [lang="la"] { white-space: nowrap; font-size: min(var(--fs-titulus), 100cqi / 5.2); }
+  .nobis-say .statement { font-size: calc(var(--fs-statement) * 1.3); line-height: 1.15; }
+  .nobis-say p + p { margin-top: 1.75rem; }
+  .figura-machina { align-self: center; padding-bottom: 0; max-width: none; }
+}
+
+/* ---------- Sequere: die Wege zu uns, auf den zwei Bildern der Heimat (Drachenfels, Stein der Legio I Minervia).
+   Die Bilder sind nur Grund: abgedunkelt, damit die Schrift darauf lesbar steht, nebeneinander (schmal: übereinander). ---------- */
+.sequere { position: relative; isolation: isolate; margin-top: var(--section); padding: var(--section) max(var(--gutter), calc((100% - 1560px) / 2 + var(--gutter))); overflow: clip; }
+.sequere-bg { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.tabula { width: 100%; height: 100%; min-height: 0; object-fit: cover; opacity: 0.3; }
+@media (min-width: 720px) {
+  .sequere-bg { grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
+}
+
+/* Sehr niedrige Bildschirme (Telefon quer): nichts rastet ein, sonst läge das Stehende halb unter dem Player */
+@media (max-height: 560px) {
+  .opera-stage, .nobis-face, .nobis-linea { position: relative; top: auto; }
+}
+
+/* ---------- Sequere: drei Wege zu uns. SoundCloud zuerst und am größten, denn dort zählt jedes Hören und Folgen.
+   Der Strich unter jeder Zeile ist eine Saite: sie schwingt, wenn man die Zeile berührt. ---------- */
+.viae { container-type: inline-size; margin-top: var(--block); }
+.via a { display: grid; grid-template-columns: minmax(0, 1fr) 44px; grid-template-areas: "name go" "say say"; align-items: center; gap: 0.5rem 1rem; padding-block: 1.5rem; text-decoration: none; }
+.via-name { grid-area: name; font: 500 min(8.4cqi, 2.5rem) / 1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; transition: translate var(--t-hover) var(--ease-out), color var(--t-hover) ease; }
+.via-say { grid-area: say; max-width: 36ch; color: var(--muted); }
+.via-go { grid-area: go; justify-self: end; font-size: var(--fs-statement); line-height: 1; transition: translate var(--t-hover) var(--ease-out), color var(--t-hover) ease, background-color var(--t-hover) ease; }
+.via a:hover .via-name, .via a:hover .via-go { color: var(--accent-hot); }
+.via a:hover .via-name { translate: 0.2em 0; }
+.via:not(.via-prima) a:hover .via-go { translate: 0.15em -0.15em; }
+/* SoundCloud: größer, gelbgrün, mit dem neuesten Stück und einer richtigen Schaltfläche */
+.via-prima a { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "say" "go"; row-gap: 1rem; }
+.via-prima .via-name { font-size: min(11.4cqi, 4.75rem); color: var(--accent-hot); }
+.via-prima .via-say { display: flex; align-items: center; gap: 1rem; max-width: 44ch; }
+.via-cover { flex: none; width: 96px; height: 96px; object-fit: cover; }
+.via-novum { display: block; color: var(--ink); font: 500 var(--fs-small) / 1.3 var(--display); letter-spacing: 0.06em; }
+/* auf dem Telefon so breit wie die Zeile: der Daumen erreicht sie von beiden Seiten */
+.via-prima .via-go { justify-self: stretch; min-height: 56px; font-size: var(--fs-small); white-space: nowrap; }
+.via-prima a:hover .via-go { background: var(--accent-hot); color: var(--night); }
+/* ohne Skript ein Strich; mit Skript zeichnet linea.js die Saite, dann entfällt der Strich (sonst stünden zwei da) */
+.via-linea { display: block; height: 2px; }
+.via-linea:not(.is-string) { background: var(--bronze); }
+.via-prima .via-linea:not(.is-string) { background: var(--accent-hot); }
+.via-linea path { stroke: var(--bronze); transition: stroke var(--t-hover) ease; }
+.via-prima .via-linea path, .via:hover .via-linea path, .via:focus-within .via-linea path { stroke: var(--accent-hot); }
+/* Tablet: die Schaltfläche steht rechts neben dem Namen, der Text darunter */
+@media (min-width: 600px) {
+  .via-prima a { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name go" "say say"; }
+  .via-prima .via-name { font-size: min(8.4cqi, 4.75rem); } /* das Wort ist etwa achtmal so breit wie die Schriftgröße */
+  .via-prima .via-go { justify-self: end; }
+}
+/* Breit: Name, Text, Schaltfläche oder Pfeil in drei festen Spalten, damit die Texte aller Zeilen an einer Kante stehen;
+   die Tafel steht deshalb rechts vom Text */
+@media (min-width: 900px) {
+  .via a, .via-prima a { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) 10.5rem; grid-template-areas: "name say go"; column-gap: var(--gap); padding-block: 1.75rem; }
+  .via-prima a { padding-block: 2.5rem; }
+  .via-prima .via-name { font-size: min(4.8cqi, 4.75rem); }
+  .via-prima .via-say { flex-direction: row-reverse; justify-content: flex-end; max-width: none; }
+  .via-prima .via-say > span { max-width: 34ch; }
+}
+
+/* ---------- Kontakt: das helle Feld, wie die Cover. Kompakt: Frage, Adresse und die zwei Handgriffe (schreiben,
+   kopieren) stehen als ein Block, daneben die Wachstafel; die Höhe ergibt sich aus dem Text, nicht aus der Figur. ---------- */
+.scribe { --pad: var(--block); --fig: clamp(120px, 22cqi, 180px); container-type: inline-size; padding: var(--pad) var(--gutter); scroll-margin-top: calc(40px - var(--pad)); background: var(--bone); color: var(--night);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "say fig" "addr fig" "ways fig"; column-gap: 1rem; }
+.scribe :focus-visible { outline-color: var(--night); }
+.scribe ::selection { background: var(--night); color: var(--bone); }
+.scribe .link { text-decoration-color: var(--night); }
+.scribe .link:hover { color: var(--night); text-decoration-thickness: 2px; }
+.scribe .btn { background: var(--night); color: var(--bone); white-space: nowrap; }
+.scribe .btn:hover { background: var(--oxide); }
+.scribe .figura { --hairline-plate: var(--bone); --hairline-hi: var(--night); --hairline-edge: #4f493d; --hairline-mid: #857d6b; --hairline-lo: #b9b09b; }
+.scribe-say { grid-area: say; font: 400 var(--fs-statement) / 1.2 var(--text); max-width: 32ch; }
+/* Die Adresse füllt die Spalte neben der Tafel (Cinzel in Versalien: Breite ≈ 13,2 × Schriftgröße) */
+.scribe-addr { grid-area: addr; margin-top: 1.25rem; font: 500 calc((100cqi - var(--fig) - 1rem) / 13.4) / 1 var(--display); letter-spacing: 0.02em; text-transform: uppercase; }
+.scribe-addr a { text-decoration: none; transition: opacity var(--t-hover) ease; }
+.scribe-addr a:hover { opacity: 0.62; }
+/* Das @ von Cinzel ist ein Schwung-A; hier steht das schlichte der Textschrift */
+.at { font-family: var(--text); font-weight: 400; }
+.scribe-ways { grid-area: ways; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; margin-top: 1.25rem; }
+.figura-tabula { grid-area: fig; align-self: center; width: var(--fig); }
+/* Telefon: Frage und Adresse haben die ganze Breite, die Adresse in zwei Zeilen. Die Tafel steht klein rechts neben
+   den beiden Handgriffen, so breit, wie neben der Schaltfläche (rund 15 rem) Platz bleibt; auf sehr schmalen
+   Geräten entfällt sie. */
+@media (width < 600px) {
+  .scribe { --fig: clamp(56px, 100cqi - 16rem, 110px); grid-template-areas: "say say" "addr addr" "ways fig"; }
+  .scribe-addr { font-size: 11.4cqi; line-height: 1.05; }
+  .scribe-ways { flex-direction: column; align-items: flex-start; }
+  .figura-tabula { align-self: end; }
+  @container (width < 316px) { .figura-tabula { display: none; } }
+}
+/* Breit: links der Textblock, rechts die Tafel auf seiner Höhe */
+@media (min-width: 900px) {
+  .scribe { --pad: clamp(48px, 4.4vw, 72px); --fig: min(100%, 270px); grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gap); }
+  .scribe-addr { font-size: 4.1cqi; }
+  .figura-tabula { justify-self: end; }
+}
+
+/* ---------- Schluss: der Name, darunter das Siegel, das sich schließt. Das Siegel steht in der Mitte, als Achse:
+   links die Jahreszahl, rechts Links und Bildnachweise, alles auf seiner Höhe. ---------- */
+.finis { container-type: inline-size; padding: clamp(56px, 6vw, 96px) var(--gutter) calc(var(--gutter) * 2); }
+.finis-nomen { font: 500 16.4cqi / 0.9 var(--display); letter-spacing: 0.02em; white-space: nowrap; }
+.finis-cols { display: grid; justify-items: center; gap: 1.25rem var(--gap); margin-top: clamp(32px, 4vw, 56px); text-align: center; }
+/* .sigillum ist auch das große Siegel im Hero: alles, was nur den Fuß betrifft, steht unter .finis */
+.sigillum { position: relative; aspect-ratio: 1; }
+.finis .sigillum { width: min(64cqi, 260px); margin-bottom: 0.5rem; }
+.sigillum-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.s-ring { fill: none; stroke: var(--bronze); stroke-width: 4.1; }
+.s-fine { fill: none; stroke: var(--silver); stroke-width: 1; }
+.s-small { fill: #7a7366; }
+.s-dot { fill: var(--accent); }
+.s-text { fill: #ac996e; }
+/* Lage der Hälften und der Achse im Siegel: Maße aus content/brand/logo.svg (viewBox 1012.34) */
+.sigillum-a, .sigillum-b { position: absolute; top: 19.1%; height: 70.7%; width: auto; }
+.sigillum-a { right: 51.87%; }
+.sigillum-b { left: 51.84%; }
+.sigillum-linea { position: absolute; left: calc(50% - 1px); top: 17.6%; height: 73.6%; width: 2px; background: var(--accent-hot); }
+.colophon { max-width: 62ch; font-size: var(--fs-small); color: var(--muted); }
+.colophon > * + * { margin-top: 0.75rem; }
+.colophon p .link { padding-block: 0; }
+.credit { display: block; }
+.finis-viae { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
+.nowrap { white-space: nowrap; }
+.anno { color: var(--ink); font: 500 var(--fs-statement) / 1.2 var(--display); letter-spacing: 0.08em; }
+/* Tablet: Siegel links, rechts daneben Jahreszahl und Text; die Fuge zwischen beiden liegt auf der Siegelmitte */
+@media (min-width: 600px) {
+  .finis-cols { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "seal anno" "seal col"; grid-template-rows: 1fr 1fr; justify-items: start; row-gap: 0.75rem; text-align: left; }
+  .finis .sigillum { grid-area: seal; align-self: center; width: clamp(200px, 30cqi, 240px); margin-bottom: 0; }
+  .anno { grid-area: anno; align-self: end; }
+  .colophon { grid-area: col; align-self: start; }
+  .finis-viae { justify-content: flex-start; }
+}
+/* Breit: drei Spalten um das Siegel in der Seitenmitte */
+@media (min-width: 900px) {
+  .finis-cols { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "anno seal col"; grid-template-rows: auto; align-items: center; }
+  .finis .sigillum { width: clamp(240px, 22cqi, 300px); }
+  .anno { align-self: center; justify-self: end; }
+  .colophon { align-self: center; }
+}
+/* Eigenes Zeichen statt des Dreiecks: das Dreieck gehört auf dieser Seite dem Abspielen */
+.lex summary { cursor: pointer; padding-block: 0.6em; color: var(--ink); font-weight: 600; list-style: none; }
+.lex summary::-webkit-details-marker { display: none; }
+.lex summary::before { content: "+"; display: inline-block; width: 1.1em; }
+.lex[open] summary::before { content: "–"; }
+.lex h3 { margin-top: 1.5rem; color: var(--ink); font: 600 1em / 1.3 var(--text); }
+.lex p { margin-top: 0.5rem; }
+.lex code { font-family: inherit; }
+
+/* ---------- Player: das Siegel spielt ab (Hälften auseinander: Pause; geschlossen: es läuft), darüber steht die
+   Wellenform des Stücks als Säulenreihe, die Acid-Linie ist die Stelle im Stück ---------- */
+.player { position: fixed; inset: auto 0 0; z-index: 55; background: var(--surface); padding-bottom: env(safe-area-inset-bottom); font-size: var(--fs-small); }
+.player-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 14px var(--gutter); }
+.player-ask p { flex: 1 1 26ch; line-height: 1.35; }
+.player-ask .seal { margin-block: -30px -4px; }
+.player-ask .btn { white-space: nowrap; }
+.player-ask p .link { padding-block: 0; } /* im Fließtext: sonst steht seine Zeile weiter ab als die anderen */
+.player-ask > .link { align-self: flex-end; }
+@media (width < 600px) {
+  .player-ask .btn { flex: 1 1 0; padding-inline: 0.6em; letter-spacing: 0.06em; }
+}
+.player-live { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "seal unda unda unda" "seal next now now" "seal frame frame sequi"; gap: 2px 10px; align-items: center; padding: 6px var(--gutter); }
+/* Das Siegel steht ein Stück über die Leiste hinaus: so ist sie kein bloßes Rechteck */
+.seal { grid-area: seal; flex: none; display: block; width: 72px; height: 72px; border-radius: 50%; background: var(--surface); translate: 0 -14px; transition: scale var(--t-press) var(--ease-out); }
+.seal svg { width: 100%; height: 100%; overflow: visible; }
+button.seal:active { scale: 0.94; }
+.seal-ring { fill: none; stroke: var(--bronze); stroke-width: 2.5; transition: stroke var(--t-hover) ease; }
+.seal-dot { fill: var(--bronze); }
+.seal-dot.on { fill: var(--accent-hot); }
+.seal-a { fill: var(--aurum); translate: -15px 0; }
+.seal-b { fill: var(--silver); translate: 15px 0; }
+.seal-eye { fill: var(--night); }
+.seal-half { transition: translate var(--t-hover) var(--ease-out); }
+.seal-play { fill: var(--accent-hot); transform-box: fill-box; transform-origin: 50% 50%; transition: opacity var(--t-press) ease, scale var(--t-hover) var(--ease-out); }
+.seal-pause { fill: none; stroke: var(--accent-hot); stroke-width: 5; opacity: 0; transition: opacity var(--t-press) ease; }
+/* läuft: die Hälften schlagen zu und tragen das Pause-Zeichen */
+.is-playing .seal-half { translate: 0 0; transition-timing-function: cubic-bezier(0.7, 0, 1, 1); }
+.is-playing .seal-play { opacity: 0; scale: 0.4; }
+.is-playing .seal-pause { opacity: 1; transition-delay: var(--t-hover); }
+/* unter Spannung (Break, vor dem Drop) weichen sie langsam wieder auseinander, wie die große Maske im Hero */
+.is-playing.is-tense .seal-a { translate: -7px 0; }
+.is-playing.is-tense .seal-b { translate: 7px 0; }
+.is-playing.is-tense .seal-half { transition: translate calc(var(--beat) * 8) linear; }
+button.seal:hover .seal-ring { stroke: var(--accent-hot); }
+/* aria-disabled statt disabled: die Schaltflächen behalten den Fokus, während ein Stück lädt */
+.player [aria-disabled="true"] { color: var(--bronze); cursor: default; scale: none; }
+.seal[aria-disabled="true"] .seal-play { fill: var(--bronze); }
+.seal[aria-disabled="true"] .seal-ring { stroke: var(--bronze); }
+/* Die Wellenform: gezeichnet von app.js; darüber liegt unsichtbar ein echtes <input type="range">, also mit Maus,
+   Finger, Tastatur und Screenreader bedienbar */
+.unda { grid-area: unda; position: relative; height: 30px; }
+.unda-canvas { display: block; width: 100%; height: 100%; }
+.seek { position: absolute; inset: -8px 0 -4px; width: 100%; height: auto; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; -webkit-appearance: none; appearance: none; }
+.seek::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 32px; }
+.seek::-moz-range-thumb { width: 2px; height: 32px; border: 0; }
+.seek[aria-disabled="true"] { cursor: default; }
+.seek:focus-visible + .unda-canvas { outline: 2px solid var(--accent-hot); outline-offset: 3px; }
+.unda-tip { position: absolute; left: 0; bottom: calc(100% + 8px); translate: calc(var(--x, 0px) - 50%) 0; padding: 2px 8px; background: var(--ink); color: var(--night); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; pointer-events: none; }
+.player-next svg { width: 32px; height: 32px; }
+.player-next { grid-area: next; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -6px; transition: color var(--t-hover) ease, scale var(--t-press) var(--ease-out); }
+.player-next:hover { color: var(--accent-hot); }
+.player-next:active { scale: 0.92; }
+.player-now { grid-area: now; min-width: 0; display: grid; align-content: center; min-height: 40px; }
+.player-title { font: 500 var(--fs-small) / 1.2 var(--display); letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-state { color: var(--muted); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player.is-playing .player-state { color: var(--accent-hot); }
+/* SoundCloud nicht erreichbar: die Meldung samt Link zum Stück darf umbrechen, die Einladung zu folgen weicht ihr */
+.player.is-error .player-state { white-space: normal; }
+.player.is-error .player-sequi { display: none; }
+/* Das SoundCloud-Widget bleibt sichtbar (Bedingung von SoundCloud), klein wie ein Etikett. Schmaler als 130 px darf
+   sein Fenster nicht werden: dann schieben sich seine Zeiten übereinander. Bis es geladen ist, bleibt sein Platz leer. */
+.player-frame { grid-area: frame; width: 138px; padding: 4px; min-height: 28px; }
+.player-frame.is-loaded { background: var(--silver); }
+.player-frame iframe { display: block; width: 100%; height: 20px; border: 0; }
+/* Die Einladung zu folgen steht von Anfang an in der Leiste, zuerst als schlichter Link. Nach einer halben Minute
+   Hören oder einem Drop wird sie zur gelbgrünen Schaltfläche (app.js setzt .is-hot); der Wechsel ist kurz, damit sie
+   nie halb gefärbt dasteht. */
+.player .player-sequi { grid-area: sequi; justify-self: end; min-height: 32px; padding-inline: 0.7em; letter-spacing: 0.06em; white-space: nowrap; background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--bronze); text-decoration-thickness: 1px; text-underline-offset: 0.35em; transition: background-color 120ms ease, color 120ms ease; }
+.player .player-sequi:hover { color: var(--accent-hot); }
+.player .player-sequi.is-hot { background: var(--accent); color: var(--night); text-decoration: none; }
+.player .player-sequi.is-hot:hover { background: var(--accent-hot); }
+/* schmale Telefone: Siegel und Einladung rücken zusammen, damit sie neben dem SoundCloud-Etikett Platz hat; darunter
+   ist keiner mehr, folgen kann man dort über Hero und Sequere */
+@media (width < 384px) {
+  .seal { width: 60px; height: 60px; }
+  .player .player-sequi { padding-inline: 0.4em; }
+}
+@media (width < 360px) { .player .player-sequi { display: none; } }
+/* ab Tablet steht alles unter der Wellenform in einer Zeile */
+@media (min-width: 720px) {
+  /* die Spalte mit Titel und Zeit gibt nach (sie kürzt mit …): Einladung und Etikett behalten ihren Platz */
+  .player-live { grid-template-columns: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "seal unda unda unda unda" "seal next now sequi frame"; column-gap: 14px; padding-block: 8px; }
+  .player-title { font-size: var(--fs-text); }
+  .player-frame { width: 190px; }
+  .player-now { min-height: 44px; }
+  .player .player-sequi { min-height: 36px; padding-inline: 1em; letter-spacing: 0.1em; }
+}
+@media (min-width: 900px) {
+  .seal { width: 92px; height: 92px; translate: 0 -16px; }
+  .player-ask .seal { width: 68px; height: 68px; }
+  .unda { height: 44px; }
+  .seek::-webkit-slider-thumb { height: 44px; }
+  .seek::-moz-range-thumb { height: 44px; }
+}
+
+/* ---------- Bewegung: nur, wenn Bewegung erwünscht ist und das Skript läuft. Die Klasse .anim setzt das kleine Skript
+   im <head>; meldet sich das Hauptskript nicht, nimmt es sie wieder weg. Ohne .anim steht alles fertig da. ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* Einblenden beim ersten Erscheinen: der Text wird von links aufgedeckt, als zöge die Linie über ihn hinweg.
+     Die negativen Ränder lassen Fokusrahmen und Unterlängen nach dem Aufdecken frei. */
+  /* Ein Pixel bleibt stehen: ein ganz weggeschnittenes Element gilt dem Browser als nicht im Bild, und das Einblenden
+     (IntersectionObserver in app.js) bliebe dann aus. Sichtbar ist der Pixel trotzdem nicht: bis zum Aufdecken ist
+     das Element durchsichtig (opacity springt, sie blendet nicht). */
+  .anim .rv { clip-path: inset(-0.5em calc(100% - 1px) -0.5em -0.5em); opacity: 0; transition: clip-path var(--t-reveal) var(--ease-in-out); }
+  .anim .rv.in { clip-path: inset(-0.5em); opacity: 1; }
+  /* Die Maske wird von der Linie aus aufgedeckt, also von rechts: auf dem Telefon ragt ihr linker Rand aus dem Bild,
+     der stehengelassene Pixel muss deshalb an der rechten Kante liegen */
+  .anim .nobis-face.rv:not(.in) { clip-path: inset(-0.5em -0.5em -0.5em calc(100% - 1px)); }
+  .anim .d1 { transition-delay: var(--step); }
+  .anim .d2 { transition-delay: calc(var(--step) * 2); }
+  .anim .d3 { transition-delay: calc(var(--step) * 3); }
+  /* Inschriften steigen aus ihrer Zeile */
+  .rise { overflow: clip; overflow-clip-margin: 0.1em; }
+  .anim .rise > span { display: block; translate: 0 105%; transition: translate var(--t-reveal) var(--ease-expo); }
+  .anim .rise.in > span { translate: 0; }
+
+  /* Auftakt in vier Schlägen: 1 die Linie fällt, 2 die Hälften schlagen zu, 3 der Ring dreht sich ein, 4 das Meer
+     steigt (app.js wirft dazu eine Welle). Danach wiegt sich das Siegel wie eine Münze an einem Faden. */
+  .anim .signum .sigillum-linea { animation: grow-down var(--beat) cubic-bezier(0.7, 0, 1, 1) both; }
+  .anim .persona img { animation: persona-in var(--beat) cubic-bezier(0.7, 0, 1, 1) var(--beat) both; }
+  .anim .persona-a img { --from: -70%; }
+  .anim .persona-b img { --from: 70%; }
+  .anim .signum .sigillum-ring { animation: ring-in var(--t-reveal) var(--ease-expo) calc(var(--beat) * 2) both; }
+  .anim .signum .sigillum::before { animation: fade-in var(--beat) ease calc(var(--beat) * 2) both; }
+  .anim .mare { animation: mare-in calc(var(--beat) * 4) var(--ease-out) calc(var(--beat) * 3) both; }
+  .anim:not(.still) .signum .sigillum { animation: sway calc(var(--beat) * 32) linear calc(var(--beat) * 4) infinite; }
+  /* --i (Platz im Ring) und .lit setzt app.js; so läuft das Licht erst, wenn jeder Punkt seinen Platz kennt */
+  .anim:not(.still) .signum.lit:not(.beating):not(.tensa) .gradus-parvi .gradus { animation: gradus-idle calc(var(--step) * 48) linear calc(var(--i) * var(--step) * 2 - var(--step) * 48) infinite; }
+  .gradus { transition: opacity var(--beat) ease-out; }
+  .gradus.on { transition-duration: 0s; }
+  .anim .nomen-a > span, .anim .nomen-b > span { animation: rise-in var(--t-reveal) var(--ease-expo) both; }
+  .anim .nomen-b > span { animation-delay: var(--beat); }
+  .anim .hero-copy { animation: fade-in var(--t-reveal) ease calc(var(--beat) * 3) both; }
+
+  /* Tafelwechsel: die neue Tafel schiebt sich von unten über die alte */
+  /* Tafelwechsel: schnell und weich. Die neue Tafel schiebt sich von unten darüber, zieht sofort an und läuft aus
+     (0,3 s); so wirkt der Wechsel auch beim Durchblättern nie wie ein Warten auf das Bild. */
+  .opus-cover.is-active { transition: clip-path 300ms var(--ease-out); }
+  .opus-title { transition: scale var(--t-hover) var(--ease-out), font-weight var(--t-hover) ease; }
+
+  /* Bildpaar und Maske: die Linie zieht sich einmal von oben nach unten */
+  .anim .nobis-linea { transition: scale var(--t-open) var(--ease-in-out); }
+  .anim .nobis-linea:not(.in) { scale: 1 0; }
+
+  /* Schlusssiegel: die Hälften finden einmal zusammen */
+  .anim .sigillum-a, .anim .sigillum-b { transition: translate var(--t-open) var(--ease-expo), opacity var(--t-reveal) ease; }
+  .anim .sigillum:not(.in) .sigillum-a { translate: -38% 0; opacity: 0; }
+  .anim .sigillum:not(.in) .sigillum-b { translate: 38% 0; opacity: 0; }
+  .anim .sigillum-linea { transform-origin: 50% 0; transition: scale var(--t-open) var(--ease-in-out); }
+  .anim .sigillum:not(.in) .sigillum-linea { scale: 1 0; }
+
+  /* Der Weg aus dem Hero, an den Bildlauf gebunden (aus vier Fassungen von einer Jury gewählt und zusammengeführt):
+     - Die Bühne rastet nicht ein und reißt nicht los. Sie wird vom Bildlauf erst gehalten und nimmt stetig Fahrt auf,
+       bis sie nach 80 svh so schnell ist wie die Seite (hold: quadratisch, Tempo 0 → 1).
+     - Das Meer steigt: es schwillt vom unteren Rand her an (tide), so bemessen, dass sein Horizont sanft anzieht und
+       dann genau mit der Seite nach oben läuft. Es bewegt sich nie nach unten und füllt um 50 svh den ganzen Schirm.
+       Danach wird es dunkler (dim) und zieht mit der Bühne oben hinaus; unten löst es sich in den Grund auf (der
+       Schleier steckt im Shader, mare.js: so wandert keine harte Kante nach oben).
+     - Die Masken gehen wie eine Tür zur Seite auf und vergehen dabei, der Ring dreht sich hinaus, die Linie läuft nach unten weiter.
+     - „BONN“ vergeht, bevor der Wellenkamm und die Leiste es erreichen; dafür erscheint die kleine Wortmarke.
+     Browser ohne Scroll-Zeitleisten zeigen den Hero einfach stehend; er scrollt dann gewöhnlich hinaus. */
+  @supports (animation-timeline: view()) {
+    /* inset 0: sonst zählt das scroll-padding der Leiste mit und die Hälften stünden schon zu Beginn auseinander.
+       Zeitleiste der Sektion (140 svh): „contain“ sind die ersten 40 svh Bildlauf, „exit“ die 100 svh danach. */
+    body { timeline-scope: --hero; }
+    .hero { height: 140svh; view-timeline: --hero block; view-timeline-inset: 0; }
+    .hero-stage { animation: hold both; animation-timing-function: cubic-bezier(0.3333, 0.6667, 0.6667, 1); animation-timeline: --hero; animation-range: contain 0% exit 40%; }
+    .persona { animation: part both, fade-out linear both; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1), linear; animation-timeline: --hero; animation-range: contain 0% exit 2%, contain 65% exit 2%; }
+    /* Der Auftakt des Rings (ring-in) bleibt daneben bestehen: er bewegt transform, der Bildlauf rotate. */
+    .anim .signum .sigillum-ring { animation: ring-in var(--t-reveal) var(--ease-expo) calc(var(--beat) * 2) both, ring-out linear both; animation-timeline: auto, --hero; animation-range: normal, contain 0% contain 87.5%; }
+    .signum .sigillum::before, .anim .signum .sigillum::before { animation: fade-out linear both; animation-timeline: --hero; animation-range: contain 0% contain 50%; }
+    .linea-run { animation: run-on linear both; animation-timeline: --hero; animation-range: contain 0% contain 87.5%; }
+    .mare { transform-origin: 50% 100%; animation: tide linear both, dim linear both; animation-timeline: --hero; animation-range: contain 0% exit 40%, contain 0% exit 60%; }
+    .anim .mare { animation: mare-in calc(var(--beat) * 4) var(--ease-out) calc(var(--beat) * 3) both, tide linear both, dim linear both; animation-timeline: auto, --hero, --hero; animation-range: normal, contain 0% exit 40%, contain 0% exit 60%; }
+    .nomen-a { animation: nomen-out linear both; animation-timeline: --hero; animation-range: contain 20% contain 75%; }
+    /* „2000“ vergeht für sich (62 bis 82 svh), damit es nicht mit dem Satz und der Überschrift der nächsten Sektion
+       als ein Block weiterzieht. Es steht dann auf dunklem Grund. */
+    .nomen-b { animation: nomen-out linear both; animation-timeline: --hero; animation-range: exit 22% exit 42%; --drift: -4svh; }
+    /* Telefon und Tablet: der Name steht direkt unter der Leiste, er vergeht früher und ohne zu steigen. Die Linie
+       endet am unteren Rand ihrer Zelle, knapp über „2000“ (der Schnitt lässt die Seiten frei für die Masken). */
+    @media (width < 900px) {
+      .nomen-a { --drift: 0; animation-range: contain 10% contain 62%; }
+      .signum { clip-path: inset(-100vh -100vw 0 -100vw); }
+    }
+    /* „Bewegung aus“: das Meer schwillt nicht an, die Namen vergehen nicht; die Bühne zieht nur ruhig hinaus */
+    .still .mare { animation-name: none; }
+    .anim.still .mare { animation-name: mare-in, none, none; }
+    .still .nomen-a, .still .nomen-b { animation-name: none; }
+    /* Leiste: sie bekommt ihren Grund, sobald das helle Meer hinter den Links durchzieht; die Wortmarke kommt, wenn
+       der große Name gegangen ist. */
+    .js:not(.past-hero) .bar { animation: bar-in linear both; animation-timeline: --hero; animation-range: contain 70% exit 5%; }
+    .js:not(.past-hero) .bar-mark { animation: mark-in linear both; animation-timeline: --hero; animation-range: contain 50% contain 100%; }
+    /* Telefon: dort nimmt die Marke über dem Hero keinen Platz ein und schiebt sich mit auf */
+    @media (width < 720px) { .js:not(.past-hero) .bar-mark { animation-name: mark-in-s; } }
+    /* Die nächste Sektion rückt dem Hero entgegen, damit zwischen Bühne und ihr kein leerer Streifen steht: ihr oberer
+       Innenabstand liegt unter dem dunklen Fuß der Bühne. Der Hero liegt darüber, seine Schaltflächen bleiben bedienbar. */
+    .hero { position: relative; z-index: 1; }
+    .opera-hold { margin-top: calc(-1 * min(6svh, var(--section) - 24px)); }
+  }
+}
+@keyframes grow-down { from { scale: 1 0; } }
+@keyframes persona-in { from { opacity: 0; transform: translateX(var(--from)); } }
+@keyframes ring-in { from { transform: rotate(-70deg); visibility: hidden; } }
+@keyframes ring-out { to { rotate: 70deg; opacity: 0; } }
+@keyframes mare-in { from { opacity: 0; transform: translateY(12%); } }
+/* Eine Sinusschwingung aus drei Stücken: hinaus (sanft auslaufend), hinüber (an- und auslaufend), zurück (anlaufend).
+   So steht das Siegel in der Mitte nie still. */
+@keyframes sway {
+  0% { rotate: y 0deg; animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1); }
+  25% { rotate: y 6deg; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  75% { rotate: y -6deg; animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0); }
+  100% { rotate: y 0deg; }
+}
+@keyframes gradus-idle { 0% { opacity: 1; } 12%, 100% { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes part { to { translate: var(--out); } }
+@keyframes run-on { to { scale: 1 2.8; } }
+@keyframes hold { to { translate: 0 40svh; } }
+@keyframes tide { 0% { scale: 1.0000; } 6.25% { scale: 1.0264; } 12.5% { scale: 1.0571; } 18.75% { scale: 1.0922; } 25% { scale: 1.1317; } 31.25% { scale: 1.1756; } 37.5% { scale: 1.2238; } 43.75% { scale: 1.2717; } 50% { scale: 1.3145; } 56.25% { scale: 1.3523; } 62.5% { scale: 1.3851; } 68.75% { scale: 1.4128; } 75% { scale: 1.4355; } 81.25% { scale: 1.4531; } 87.5% { scale: 1.4657; } 93.75% { scale: 1.4733; } 100% { scale: 1.4758; } }
+@keyframes dim { 55% { opacity: 1; } 80% { opacity: 0.4; } to { opacity: 0; } }
+@keyframes nomen-out { to { opacity: 0; translate: 0 var(--drift, -6svh); } }
+@keyframes bar-in { from { background-color: transparent; } to { background-color: var(--bg); } }
+@keyframes mark-in { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+@keyframes mark-in-s { from { opacity: 0; visibility: hidden; width: 0; margin-right: -6px; } to { opacity: 1; visibility: visible; width: var(--mark-w); margin-right: 4px; } }
+@keyframes rise-in { from { translate: 0 105%; } }
+@keyframes fade-in { from { opacity: 0; } }

@@ -1,41 +1,21 @@
-# Secrets – niemals committen (env.example ist die leere Vorlage und bleibt im Repo)
+# Secrets – niemals committen
 .env*
-!env.example
 
 # Master-Audiodateien – nur lokal
 masters/
 
-# Abhängigkeiten
+# Abhängigkeiten (nur site/ hat welche: sharp für die Bildaufbereitung)
 node_modules/
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# Next.js und Build-Ausgaben
-.next/
-out/
-/build
-/coverage
-*.tsbuildinfo
-next-env.d.ts
 
 # Logs
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
 
 # Sonstiges
 .DS_Store
 *.pem
-.vercel
-
-# Aus content/covers erzeugt (npm run covers)
-/public/covers/
 
 # Lokale Arbeitsdateien von wrangler dev
 .wrangler/
+
+# Arbeitsordner der Design-Prüfung (Bildschirmfotos, Messwerte)
+.taste-skill/
