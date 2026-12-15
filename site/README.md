@@ -1,15 +1,15 @@
 # BONN·2000 – die Seite als eine Datei
 
-`dist/index.html` ist die ganze Website: Markup, Stil, Skript, Schriften und Bilder in einer Datei, ohne Framework und
-ohne Abhängigkeit zur Laufzeit. Sie läuft auf jedem gewöhnlichen Webserver.
+Die Datei [`../docs/index.html`](../docs/index.html) enthält HTML, CSS, JavaScript, Schriften und Bilder.
+Der SoundCloud-Player lädt erst nach Einwilligung.
 
 ## Bauen und ansehen
 
 ```bash
 cd site
-node build.mjs            # schreibt dist/ und listet offene [[FEHLT: …]]-Platzhalter
-node build.mjs --strict   # bricht ab, solange Platzhalter offen sind: vor dem Livegang
-python3 -m http.server 8080 -d dist   # Vorschau unter http://localhost:8080
+node build.mjs            # schreibt ../docs/ und listet offene Platzhalter
+node build.mjs --strict   # prüft zusätzlich Rechtstexte und Platzhalter
+python3 -m http.server 8080 --bind 127.0.0.1 --directory ../docs
 ```
 
 Der Build braucht nur Node (ab 22) und prüft die Inhalte: Ein fehlerhafter Eintrag in `tracks.json` oder `photos.json`
@@ -17,7 +17,8 @@ bricht ihn mit einer verständlichen Meldung ab, statt eine kaputte Seite zu sch
 
 ## Veröffentlichen
 
-Den Inhalt von `dist/` ins Wurzelverzeichnis der Domain laden:
+GitHub Pages veröffentlicht [`/docs`](../docs/) aus dem Branch `main`. Änderungen an den Quellen werden erst sichtbar,
+wenn die neu erzeugten Dateien mit eingecheckt sind.
 
 | Datei | Wozu |
 |---|---|
@@ -25,12 +26,11 @@ Den Inhalt von `dist/` ins Wurzelverzeichnis der Domain laden:
 | `favicon.ico`, `apple-touch-icon.png` | Symbole für Browser und Homescreen |
 | `og.png` | Vorschaubild beim Teilen (muss als Datei erreichbar sein) |
 | `robots.txt`, `sitemap.xml` | für Suchmaschinen |
-| `_headers` | Sicherheits-Header für Cloudflare; auf anderen Servern ohne Wirkung (siehe `../DEPLOY.md`) |
+| `.nojekyll` | GitHub Pages liefert die fertigen Dateien ohne Jekyll-Verarbeitung aus |
 | `audio/` | nur vorhanden, wenn Audio-Karten erzeugt wurden (siehe „Bewegung zur Musik“) |
 
-Die Domain steht in `site.config.json` (`url`); sie fließt in canonical-Link, Vorschaubild und Sitemap. Die Seite muss
-über **https** ausgeliefert werden. Der Server sollte Textdateien komprimiert senden (gzip oder brotli), das ist bei
-üblichen Hostern die Voreinstellung.
+Die öffentliche HTTPS-Adresse steht in `site.config.json` unter `url`, einschließlich Projektpfad und ohne
+abschließenden Schrägstrich. Sie bestimmt den Canonical-Link, die Adresse des Vorschaubilds und die Sitemap.
 
 ## Inhalte ändern
 
@@ -100,7 +100,7 @@ Audio-Karten entstehen aus euren Master-Dateien, die das Repo nie verlassen:
 # 1. Master ablegen, z. B. ../masters/cicada.wav (masters/ wird nie eingecheckt)
 # 2. in ../content/tracks.json beim Stück eintragen:  "master": "masters/cicada.wav"
 npm run audio      # braucht ffmpeg (brew install ffmpeg); schreibt assets/audio/<slug>.json
-node build.mjs     # legt die Karten nach dist/audio/; diesen Ordner mit hochladen
+node build.mjs     # legt die Karten in ../docs/audio/ ab
 ```
 
 Die Master-Datei muss dieselbe Fassung sein wie auf SoundCloud (gleicher Anfang), sonst laufen Bild und Ton auseinander.
@@ -151,9 +151,8 @@ Die Höhen richten sich nach der Bildhöhe und halten unten 200 px für den Play
 
 ## Der Weg aus dem Hero
 
-Beim Scrollen geht der Hero in einer Bewegung in die Tracks über; nichts läuft dabei gegen die Scrollrichtung und nichts
-springt von Stillstand auf volles Tempo. (Aus vier Fassungen von einer Jury gewählt: „Untergehen“ gewann 3:2 gegen „Eine
-Bewegung“, gebaut ist die Verbindung beider, die alle fünf verlangt hatten.) Maße in Prozent einer Bildhöhe Bildlauf:
+Beim Scrollen geht der Hero fließend in die Tracks über. Die Zeitangaben beziehen sich auf die zurückgelegte
+Scrollstrecke in Prozent der Bildschirmhöhe.
 
 | Was | Wann | Wo |
 |---|---|---|
@@ -168,12 +167,11 @@ Bewegung“, gebaut ist die Verbindung beider, die alle fünf verlangt hatten.) 
 Die Sektion ist dafür 140 svh hoch; die Tracks rücken ihr 6 svh entgegen. Browser ohne Scroll-Zeitleisten und Geräte mit
 reduzierter Bewegung zeigen den Hero stehend, er scrollt gewöhnlich hinaus. „Bewegung aus“ lässt das Anschwellen weg.
 
-## Vor dem Livegang
+## Rechtstexte und Prüfung
 
-Impressum und Datenschutzerklärung sind zurzeit ausgeblendet: `"recht": false` in `site.config.json`. Die Texte
-stehen weiter im Repo (`../content/texte/impressum.md` und der Datenschutz-Abschnitt in `src/index.html`); mit
-`"recht": true` (oder ohne den Eintrag) baut die Seite sie wieder ein, samt dem Datenschutz-Link in der Player-Leiste.
-Für eine öffentlich erreichbare Seite sind beide in Deutschland Pflicht.
+Die Einstellung `"recht": false` in `site.config.json` blendet Impressum und Datenschutz aus. Mit `"recht": true`
+erscheinen beide Abschnitte und der Datenschutz-Link am Player. Die Angaben zum Impressum stehen in
+`../content/texte/impressum.md`, der Hoster in `site.config.json` und die Datenschutzerklärung in `src/index.html`.
 
-`node build.mjs --strict` muss durchlaufen; solange `"recht": false` gesetzt ist, bricht es ab. Offen sind die Angaben im Impressum, der Name des Hosters und die
-rechtliche Prüfung des Datenschutztextes.
+`node build.mjs --strict` bricht vor dem Schreiben ab, solange die Texte ausgeblendet oder Platzhalter offen sind.
+Die Prüfung läuft lokal. GitHub Pages veröffentlicht die eingecheckten Dateien unverändert.

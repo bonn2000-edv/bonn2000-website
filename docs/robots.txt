@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bonn2000-edv.github.io/bonn2000-website/sitemap.xml

@@ -119,7 +119,7 @@ async function photos() {
   }
 }
 
-/** Favicon, Homescreen-Symbol und Vorschaubild beim Teilen, aus content/brand/logo.png. build.mjs kopiert sie nach dist/. */
+/** Favicon, Homescreen-Symbol und Vorschaubild beim Teilen aus content/brand/logo.png. build.mjs kopiert sie nach docs/. */
 async function icons() {
   const LOGO = path.join(CONTENT, "brand/logo.png");
   const NIGHT = "#0b0a08"; // --night
