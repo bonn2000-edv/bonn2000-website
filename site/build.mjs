@@ -1,4 +1,4 @@
-// Baut dist/index.html: eine einzige Datei mit eingebettetem CSS, Skript, Schriften und Bildern.
+// Baut docs/index.html mit eingebettetem CSS, Skript, Schriften und Bildern.
 // Keine Abhängigkeiten.  Aufruf:  node build.mjs            (Platzhalter [[FEHLT: …]] werden gemeldet)
 //                                 node build.mjs --strict   (bricht bei Platzhaltern ab: vor dem Livegang)
 import { createHash } from "node:crypto";
@@ -7,7 +7,7 @@ import path from "node:path";
 
 const SITE = import.meta.dirname;
 const CONTENT = path.resolve(SITE, "../content");
-const DIST = path.join(SITE, "dist");
+const DOCS = path.resolve(SITE, "../docs");
 const read = (...p) => readFile(path.join(...p), "utf8");
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -38,7 +38,10 @@ if (toInscription("Puer Cum Fistula") !== "PVER·CVM·FISTVLA" || toInscription(
 
 // ---------- Inhalte ----------------------------------------------------------------------------
 const config = JSON.parse(await read(SITE, "site.config.json"));
-if (!/^https:\/\/[^/]+$/.test(config.url)) fail("site.config.json: url muss https://domain ohne Schrägstrich am Ende sein");
+// GitHub Pages nutzt bei Projektseiten einen Unterordner, eigene Domains können direkt am Stamm liegen.
+if (!URL.canParse(config.url) || !/^https:\/\/[\w.-]+(?::\d+)?(?:\/[\w.-]+)*$/.test(config.url)) {
+  fail("site.config.json: url muss eine HTTPS-Adresse mit optionalem Projektpfad ohne abschließenden Schrägstrich sein");
+}
 if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(config.email)) fail("site.config.json: email ist keine E-Mail-Adresse");
 
 const MONTHS = {
@@ -330,30 +333,25 @@ const leftover = html.match(/@asset\/|\{\{[\w.]+\}\}|<!--@\w+-->/);
 if (leftover) fail(`Nicht aufgelöst: ${leftover[0]}`);
 if (/\sstyle="/.test(html)) fail('style="…" im Markup: die Content-Security-Policy würde es blockieren. Klasse oder CSS-Variable per Skript verwenden.');
 const missing = [...new Set([...html.matchAll(/\[\[FEHLT: ([^\]]+)\]\]/g)].map((m) => m[1]))];
-// --strict prüft, bevor irgendetwas geschrieben wird: eine Seite mit Platzhaltern landet so gar nicht erst in dist/
+// --strict prüft vor dem Schreiben, damit eine Seite mit Platzhaltern nicht in docs/ landet.
 if (missing.length && process.argv.includes("--strict")) {
   fail(`Platzhalter vorhanden, nichts geschrieben:\n${missing.map((m) => `  [[FEHLT: ${m}]]`).join("\n")}`);
 }
 
-await mkdir(DIST, { recursive: true });
-await writeFile(path.join(DIST, "index.html"), html);
-for (const f of ["favicon.ico", "apple-touch-icon.png", "og.png"]) await copyFile(path.join(SITE, "assets/static", f), path.join(DIST, f));
+await mkdir(DOCS, { recursive: true });
+await writeFile(path.join(DOCS, ".nojekyll"), "");
+await writeFile(path.join(DOCS, "index.html"), html);
+for (const f of ["favicon.ico", "apple-touch-icon.png", "og.png"]) await copyFile(path.join(SITE, "assets/static", f), path.join(DOCS, f));
 for (const t of tracks.filter((t) => audioMaps.has(t.slug))) {
-  await mkdir(path.join(DIST, "audio"), { recursive: true });
-  await copyFile(path.join(SITE, "assets/audio", `${t.slug}.json`), path.join(DIST, "audio", `${t.slug}.json`));
+  await mkdir(path.join(DOCS, "audio"), { recursive: true });
+  await copyFile(path.join(SITE, "assets/audio", `${t.slug}.json`), path.join(DOCS, "audio", `${t.slug}.json`));
 }
-await writeFile(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${config.url}/sitemap.xml\n`);
-// Sicherheits-Header für Cloudflare (Workers Static Assets wertet _headers aus und liefert die Datei nicht aus).
-// Auf anderen Servern hat sie keine Wirkung; dort setzt man dieselben Header in der Serverkonfiguration.
+await writeFile(path.join(DOCS, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${config.url}/sitemap.xml\n`);
 await writeFile(
-  path.join(DIST, "_headers"),
-  "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n",
-);
-await writeFile(
-  path.join(DIST, "sitemap.xml"),
+  path.join(DOCS, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${config.url}/</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url></urlset>\n`,
 );
 
-console.log(`dist/index.html  ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB  (${tracks.length} Stücke)`);
+console.log(`docs/index.html  ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB  (${tracks.length} Stücke)`);
 if (missing.length) console.log(`\nNoch offen (${missing.length}):\n${missing.map((m) => `  [[FEHLT: ${m}]]`).join("\n")}`);
 if (!legal) console.log('\nImpressum und Datenschutz sind ausgeblendet ("recht": false in site.config.json).');
